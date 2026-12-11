@@ -16,10 +16,9 @@ namespace EnhancedSnap.Settings;
 
 public sealed partial class MainWindow : Window
 {
-    private const int DefaultWidthEpx = 1080;
-    private const int DefaultHeightEpx = 780;
-    private const int MinimumWidthEpx = 520;
-    private const int MinimumHeightEpx = 480;
+    private SettingsWindowSize _restoredSize;
+    private SettingsWindowSize _lastObservedSize;
+    private bool _sizeDirty;
     private const double MinimalPaneButtonInsetEpx = 44;
 
     public MainWindow(SettingsPage startPage)
@@ -40,19 +39,27 @@ public sealed partial class MainWindow : Window
             {
                 Services.WallpaperPreview.Refresh(DispatcherQueue);
             }
-        });
+        }, () => CaptureNormalSize(persist: true));
 
-        // Fluent 2 material for long-lived app windows: Mica. WinUI falls back to a solid color by itself
-        // when transparency is off, in Energy saver or on unsupported hardware.
-        SystemBackdrop = new MicaBackdrop();
-        ExtendsContentIntoTitleBar = true;
-        SetTitleBar(AppTitleBar);
-        AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
+        // On Win10, use the system title bar and the solid theme surface.
+        if (AppInfo.SupportsWindows11Effects)
+        {
+            SystemBackdrop = new MicaBackdrop();
+            ExtendsContentIntoTitleBar = true;
+            SetTitleBar(AppTitleBar);
+            AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
+        }
+        else
+        {
+            AppTitleBar.Visibility = Visibility.Collapsed;
+            TitleBarRow.Height = new GridLength(0);
+        }
+
         AppWindow.SetIcon(Path.Combine(AppInfo.BaseDirectory, "Assets", "EnhancedSnap.ico"));
-        AppTitleBar.Loaded += (_, _) =>
+        Nav.Loaded += (_, _) =>
         {
             UpdateForScale();
-            AppTitleBar.XamlRoot.Changed += (_, _) => UpdateForScale();
+            Nav.XamlRoot.Changed += (_, _) => UpdateForScale();
         };
         Nav.Loaded += (_, _) =>
         {
@@ -68,7 +75,11 @@ public sealed partial class MainWindow : Window
         Nav.PaneClosed += (_, _) => ApplySettingsItemText();
         ApplyMinimumSize();
 
+        _restoredSize = SettingsWindowSize.Load();
         SizeAndCenter();
+        AppWindow.Changed += OnWindowChanged;
+        AppWindow.Closing += (_, _) => CaptureNormalSize(persist: true);
+        Closed += (_, _) => SaveRememberedSize();
         ApplyTexts();
         ApplyTheme();
         App.ViewModel.LanguageChanged += OnLanguageChanged;
@@ -102,12 +113,15 @@ public sealed partial class MainWindow : Window
             };
         }
 
-        AppWindow.TitleBar.PreferredTheme = theme switch
+        if (AppInfo.SupportsWindows11Effects)
         {
-            AppTheme.Light => TitleBarTheme.Light,
-            AppTheme.Dark => TitleBarTheme.Dark,
-            _ => TitleBarTheme.UseDefaultAppMode,
-        };
+            AppWindow.TitleBar.PreferredTheme = theme switch
+            {
+                AppTheme.Light => TitleBarTheme.Light,
+                AppTheme.Dark => TitleBarTheme.Dark,
+                _ => TitleBarTheme.UseDefaultAppMode,
+            };
+        }
     }
 
     /// <summary>NavigationView names its Settings item in Windows' language; the app may use another one.</summary>
@@ -134,14 +148,18 @@ public sealed partial class MainWindow : Window
     /// </summary>
     private void UpdateForScale()
     {
-        double scale = AppTitleBar.XamlRoot?.RasterizationScale ?? 1;
+        double scale = Nav.XamlRoot?.RasterizationScale ?? 1;
         if (scale == _scale)
         {
             return;
         }
 
         _scale = scale;
-        UpdateTitleIcon(scale);
+        if (AppInfo.SupportsWindows11Effects)
+        {
+            UpdateTitleIcon(scale);
+        }
+
         ApplyMinimumSize();
     }
 
@@ -162,8 +180,8 @@ public sealed partial class MainWindow : Window
     {
         if (AppWindow.Presenter is OverlappedPresenter presenter)
         {
-            presenter.PreferredMinimumWidth = Scale(MinimumWidthEpx);
-            presenter.PreferredMinimumHeight = Scale(MinimumHeightEpx);
+            presenter.PreferredMinimumWidth = Scale(SettingsWindowSize.MinimumWidth);
+            presenter.PreferredMinimumHeight = Scale(SettingsWindowSize.MinimumHeight);
         }
     }
 
@@ -319,13 +337,69 @@ public sealed partial class MainWindow : Window
 
     private void SizeAndCenter()
     {
-        int width = Scale(DefaultWidthEpx);
-        int height = Scale(DefaultHeightEpx);
         var work = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
-        width = Math.Min(width, work.Width - 48);
-        height = Math.Min(height, work.Height - 48);
+        uint dpi = GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this));
+        var (width, height) = _restoredSize.FitForDisplay(dpi, work.Width, work.Height);
+        _lastObservedSize = SettingsWindowSize.FromPhysical(width, height, dpi);
         AppWindow.MoveAndResize(new RectInt32(work.X + ((work.Width - width) / 2), work.Y + ((work.Height - height) / 2), width, height));
     }
+
+    private void OnWindowChanged(AppWindow sender, AppWindowChangedEventArgs args)
+    {
+        if (args.DidSizeChange)
+        {
+            CaptureNormalSize(persist: false);
+        }
+    }
+
+    // Read the HWND itself at WM_EXITSIZEMOVE / WM_CLOSE, while it still exists. The WinUI
+    // Changed event may miss a resize or be delivered before its AppWindow.Size is current.
+    private void CaptureNormalSize(bool persist)
+    {
+        nint hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
+        if (hwnd != 0 && !IsZoomed(hwnd) && !IsIconic(hwnd) && GetWindowRect(hwnd, out var rect))
+        {
+            uint dpi = GetDpiForWindow(hwnd);
+            var normal = SettingsWindowSize.FromPhysical(rect.Right - rect.Left, rect.Bottom - rect.Top, dpi);
+            if (normal.IsValid && normal != _lastObservedSize)
+            {
+                _lastObservedSize = normal;
+                _restoredSize = normal;
+                _sizeDirty = true;
+            }
+        }
+
+        if (persist)
+        {
+            SaveRememberedSize();
+        }
+    }
+
+    private void SaveRememberedSize()
+    {
+        if (_sizeDirty && _restoredSize.Save())
+        {
+            _sizeDirty = false;
+        }
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct WindowRect
+    {
+        public int Left, Top, Right, Bottom;
+    }
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool GetWindowRect(nint hwnd, out WindowRect rect);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool IsZoomed(nint hwnd);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool IsIconic(nint hwnd);
 
     private int Scale(int epx) => (int)Math.Round(epx * GetDpiForWindow(WinRT.Interop.WindowNative.GetWindowHandle(this)) / 96.0);
 

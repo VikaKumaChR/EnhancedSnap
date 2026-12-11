@@ -17,6 +17,13 @@ public static class SnapBarCatalog
     /// <summary>Most cards in one row of the pop down (Windows' own shows up to six).</summary>
     public const int MaxColumns = 6;
 
+    /// <summary>Expanded top bar thumbnail width in effective pixels, independent of monitor DPI.</summary>
+    public const int BarCardWidthEpx = 104;
+
+    /// <summary>Keep landscape thumbnails legible even on ultrawide screens; retain taller cards on portrait screens.</summary>
+    public static double BarCardHeightEpx(double workAspect) =>
+        Math.Clamp(BarCardWidthEpx / Math.Clamp(workAspect, 0.5, 1.625), 64, 96);
+
     /// <summary>The horizontal set: halves top and bottom, two-thirds on top, a main window above two, three rows.</summary>
     public static IReadOnlyList<LayoutDefinition> Horizontal { get; } =
         [.. new[] { Rows, TopTwoThirds, TopMain, ThreeRows }.Select(static id => FindBuiltIn(id)!)];

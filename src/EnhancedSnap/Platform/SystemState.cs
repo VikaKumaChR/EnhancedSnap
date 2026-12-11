@@ -55,12 +55,17 @@ internal sealed unsafe class SystemState
     public bool Refresh()
     {
         string before = Fingerprint;
+        bool? registeredTransparency = null;
         try
         {
             using var personalize = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
             DarkMode = personalize?.GetValue("SystemUsesLightTheme") is int light && light == 0;
             AppDarkMode = personalize?.GetValue("AppsUseLightTheme") is int appLight && appLight == 0;
-            TransparencyEnabled = personalize?.GetValue("EnableTransparency") is not int transparency || transparency != 0;
+            if (personalize?.GetValue("EnableTransparency") is int transparency)
+            {
+                registeredTransparency = transparency != 0;
+                TransparencyEnabled = registeredTransparency.Value;
+            }
         }
         catch (Exception ex)
         {
@@ -78,6 +83,7 @@ internal sealed unsafe class SystemState
         try
         {
             _uiSettings ??= new UISettings();
+            TransparencyEnabled = registeredTransparency ?? _uiSettings.AdvancedEffectsEnabled;
             Accent = _uiSettings.GetColorValue(UIColorType.Accent);
             AccentLight2 = _uiSettings.GetColorValue(UIColorType.AccentLight2);
             AccentDark1 = _uiSettings.GetColorValue(UIColorType.AccentDark1);

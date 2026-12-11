@@ -129,6 +129,27 @@ public class SnapBarCatalogTests
         Assert.Equal(1, SnapBarCatalog.FitColumns(40, 72, 13));
     }
 
+    [Theory]
+    [InlineData(1.777777, 64)]
+    [InlineData(2.4, 64)]
+    [InlineData(3.6, 64)]
+    [InlineData(1.0, 96)]
+    [InlineData(0.6, 96)]
+    public void Top_bar_thumbnails_remain_legible_on_wide_and_portrait_displays(double aspect, double height)
+    {
+        Assert.Equal(104, SnapBarCatalog.BarCardWidthEpx);
+        Assert.Equal(height, SnapBarCatalog.BarCardHeightEpx(aspect), 6);
+    }
+
+    [Fact]
+    public void Larger_cards_wrap_on_narrow_displays()
+    {
+        Assert.Equal(6, SnapBarCatalog.FitColumns(1224, SnapBarCatalog.BarCardWidthEpx, 13));
+        int fit = SnapBarCatalog.FitColumns(400, SnapBarCatalog.BarCardWidthEpx, 13);
+        Assert.Equal(3, fit);
+        Assert.Equal((3, 4), SnapBarCatalog.Grid(12, fit));
+    }
+
     [Fact]
     public void Snap_bar_settings_are_stored_as_layout_ids_and_ratios_not_pixels()
     {

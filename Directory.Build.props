@@ -8,10 +8,10 @@
     <Copyright>Copyright (c) 2026 Enhanced Snap contributors</Copyright>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
 
-    <!-- Windows 11 only: 22000 is the first Windows 11 build (rounded corners, DWMWA_WINDOW_CORNER_PREFERENCE). -->
+    <!-- Windows 10 1809 baseline; newer DWM effects are guarded at runtime. -->
     <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
-    <TargetPlatformMinVersion>10.0.22000.0</TargetPlatformMinVersion>
-    <SupportedOSPlatformVersion>10.0.22000.0</SupportedOSPlatformVersion>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
 
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>

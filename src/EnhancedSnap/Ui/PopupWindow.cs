@@ -63,7 +63,7 @@ internal abstract unsafe class PopupWindow : IDisposable
             SetLayeredWindowAttributes(Hwnd, 0, 255, LWA_ALPHA);
         }
 
-        SetDwmInt(Hwnd, DWMWA_USE_HOSTBACKDROPBRUSH, 1);
+        HostBackdropEnabled = SetDwmInt(Hwnd, DWMWA_USE_HOSTBACKDROPBRUSH, 1) >= 0;
         SetDwmInt(Hwnd, DWMWA_TRANSITIONS_FORCEDISABLED, 1);
         SetDwmInt(Hwnd, DWMWA_WINDOW_CORNER_PREFERENCE, canvas ? DWMWCP_DONOTROUND : DWMWCP_ROUND);
         SetDwmInt(Hwnd, DWMWA_EXCLUDED_FROM_PEEK, 1);
@@ -82,6 +82,8 @@ internal abstract unsafe class PopupWindow : IDisposable
     protected Compositor C { get; }
 
     protected ContainerVisual Root { get; }
+
+    protected bool HostBackdropEnabled { get; }
 
     protected FluentTheme Theme { get; private set; } = null!;
 

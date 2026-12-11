@@ -43,7 +43,8 @@ resize arrow, then drag. Every window along that gap resizes with it. At the top
 the end of the gap too, all the way to the edge.
 
 **Fill an empty space.** Closed a window in a group? Drag any other window over the empty space: a preview shows where
-it will go, and dropping it there adds it to the group.
+it will go, and dropping it there adds it to the group. Turn off **Fill empty zones when dragging** in **General**
+to stop this without disabling the top snap bar or Snap Assist.
 
 **Bring a group back.** Windows you snapped together stay a group. It is listed as **Group | …** when you point at the
 app's taskbar button and in <kbd>Alt</kbd> + <kbd>Tab</kbd>; pick it to bring all of its windows back at once.

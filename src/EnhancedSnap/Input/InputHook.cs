@@ -27,6 +27,9 @@ internal interface IInputPolicy
 
     /// <summary>The snap group proxy standing for this window in Alt + Tab and Task View, or 0.</summary>
     nint SwitcherProxy(nint hwnd);
+
+    void CapturePrimaryPress(POINT point);
+    void ReleasePrimaryPress();
 }
 
 /// <summary>
@@ -401,7 +404,12 @@ internal sealed unsafe class InputHook : IDisposable
                 }
 
                 break;
+            case WM_LBUTTONUP:
+                _policy.ReleasePrimaryPress();
+                break;
             case WM_LBUTTONDOWN:
+                _policy.CapturePrimaryPress(info->pt);
+                goto case WM_RBUTTONDOWN;
             case WM_RBUTTONDOWN:
             case WM_MBUTTONDOWN:
                 KillTimer(_timerWindow, HoverTimerId);

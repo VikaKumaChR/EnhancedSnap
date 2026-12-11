@@ -57,6 +57,7 @@ internal sealed record OverlayPalette(
         }
 
         bool acrylic = settings.Material == MaterialMode.Auto
+            && EnhancedSnap.Core.AppInfo.SupportsWindows11Effects
             && system.TransparencyEnabled
             && !system.EnergySaverActive
             && !system.RemoteSession;

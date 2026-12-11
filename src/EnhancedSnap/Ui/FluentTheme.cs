@@ -55,7 +55,8 @@ internal sealed record FluentTheme(
     public static FluentTheme Create(SystemState system, AppSettings settings)
     {
         bool animate = settings.Motion == MotionMode.Auto && system.AnimationsEnabled && !system.EnergySaverActive && !system.RemoteSession;
-        bool translucent = system.TransparencyEnabled && !system.EnergySaverActive && !system.RemoteSession;
+        bool translucent = EnhancedSnap.Core.AppInfo.SupportsWindows11Effects
+            && system.TransparencyEnabled && !system.EnergySaverActive && !system.RemoteSession;
         bool acrylic = settings.Material == MaterialMode.Auto && translucent;
 
         if (system.HighContrast)

@@ -58,7 +58,7 @@ arranged become Enhanced Snap groups.
 
 ## Install
 
-Requires Windows 11 (build 22000 or later), x64.
+Requires x64 Windows. The MSI and portable builds target Windows 10 1809 (build 17763) or later. Windows 10 uses a system settings title bar, solid surfaces, and system window corners. The Microsoft Store package still requires Windows 11.
 
 - **[Microsoft Store](https://apps.microsoft.com/detail/9p14s84633ll?mode=direct)** (recommended): installs and
   updates through the Store. Microsoft signs the package, so Windows doesn't warn about it.

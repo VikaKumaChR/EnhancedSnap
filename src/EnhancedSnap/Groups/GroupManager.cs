@@ -881,7 +881,10 @@ internal sealed unsafe class GroupManager : IDividerOwner, ITaskbarGroupsHost, I
 
                 break;
             case EVENT_OBJECT_LOCATIONCHANGE:
-                if (hwnd == ActiveResize || _dragGroup is not null || Environment.TickCount64 < _ignoreMovesUntil || IsIconic(hwnd))
+                // LOCATIONCHANGE may arrive before the engine's asynchronous MOVESIZESTART.
+                // Keep the pre-snap size until the drag/resize handler owns the window.
+                if (hwnd == ActiveResize || _dragGroup is not null || Environment.TickCount64 < _ignoreMovesUntil
+                    || IsIconic(hwnd) || IsInNativeMoveSize(hwnd))
                 {
                     return;
                 }

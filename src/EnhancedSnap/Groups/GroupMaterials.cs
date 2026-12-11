@@ -51,12 +51,17 @@ internal sealed class GroupMaterials(Compositor compositor)
         return container;
     }
 
-    private CompositionBrush Backdrop => _backdrop ??= compositor.CreateHostBackdropBrush();
+    private CompositionBrush? Backdrop => EnhancedSnap.Core.AppInfo.SupportsWindows11Effects
+        ? _backdrop ??= compositor.CreateHostBackdropBrush()
+        : null;
 
     private CompositionBrush? Wallpaper
     {
         get
         {
+            if (!EnhancedSnap.Core.AppInfo.SupportsWindows11Effects)
+                return null;
+
             if (!_wallpaperTried)
             {
                 _wallpaperTried = true;

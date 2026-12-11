@@ -218,6 +218,8 @@ internal static class StringTables
         ["Setting_SnapBarDesc"] = "While dragging, move the window to the top of the screen and drop it on a layout",
         ["Setting_SnapAssist"] = "Snap Assist",
         ["Setting_SnapAssistDesc"] = "After snapping, pick other open windows for the remaining space",
+        ["Setting_JoinGroupOnDrag"] = "Fill empty zones when dragging",
+        ["Setting_JoinGroupOnDragDesc"] = "Dropping a window over an empty zone adds it to the existing snap group",
         ["Setting_GroupFrame"] = "Snap group frame",
         ["Setting_GroupFrameDesc"] = "A rounded base that follows your theme sits behind grouped windows; hover a gap to show its divider, drag it to resize the windows together",
         ["Setting_FrameMaterial"] = "Frame material",
@@ -256,7 +258,7 @@ internal static class StringTables
         ["Notify_ElevatedBodyRepair"] = "{0} is running as administrator, but Enhanced Snap is running without administrator rights although \"Snap apps running as administrator\" is on. Select this to repair it in settings.",
         ["Notify_AdminOffTitle"] = "Can't snap apps running as administrator",
         ["Notify_AdminOffBody"] = "\"Snap apps running as administrator\" is on, but Enhanced Snap started without administrator rights. Select this to repair it in settings.",
-        ["Notify_UnsupportedOs"] = "Enhanced Snap requires Windows 11.",
+        ["Notify_UnsupportedOs"] = "Enhanced Snap requires Windows 10 1809 (build 17763) or later.",
     };
 
     public static readonly IReadOnlyDictionary<string, string> ZhHant = new Dictionary<string, string>
@@ -467,6 +469,8 @@ internal static class StringTables
         ["Setting_SnapBarDesc"] = "拖曳時將視窗移到畫面頂端，再放到版面配置上",
         ["Setting_SnapAssist"] = "貼齊輔助",
         ["Setting_SnapAssistDesc"] = "貼齊後，從其他開啟的視窗中選擇要放在剩餘空間的視窗",
+        ["Setting_JoinGroupOnDrag"] = "拖曳時自動填補空位",
+        ["Setting_JoinGroupOnDragDesc"] = "將視窗拖放到空白區域時，自動加入現有貼齊群組",
         ["Setting_GroupFrame"] = "貼齊群組外框",
         ["Setting_GroupFrameDesc"] = "群組視窗後方會有跟隨主題的圓角底板；指標停在間隙上會出現分隔線，拖曳即可一起調整視窗大小",
         ["Setting_FrameMaterial"] = "外框材質",
@@ -504,7 +508,7 @@ internal static class StringTables
         ["Notify_ElevatedBodyRepair"] = "{0} 正以系統管理員身分執行。「貼齊以系統管理員身分執行的應用程式」已開啟，但 Enhanced Snap 目前沒有系統管理員權限。選取此通知以在設定中修復。",
         ["Notify_AdminOffTitle"] = "無法貼齊以系統管理員身分執行的應用程式",
         ["Notify_AdminOffBody"] = "「貼齊以系統管理員身分執行的應用程式」已開啟，但 Enhanced Snap 未以系統管理員權限啟動。選取此通知以在設定中修復。",
-        ["Notify_UnsupportedOs"] = "Enhanced Snap 需要 Windows 11。",
+        ["Notify_UnsupportedOs"] = "Enhanced Snap 需要 Windows 10 1809（組建 17763）或更新版本。",
     };
 
     public static readonly IReadOnlyDictionary<string, string> ZhHans = new Dictionary<string, string>
@@ -715,6 +719,8 @@ internal static class StringTables
         ["Setting_SnapBarDesc"] = "拖动时将窗口移到屏幕顶部，再放到布局上",
         ["Setting_SnapAssist"] = "贴靠助手",
         ["Setting_SnapAssistDesc"] = "贴靠后，从其他打开的窗口中选择要放在剩余空间的窗口",
+        ["Setting_JoinGroupOnDrag"] = "拖动时自动补空位",
+        ["Setting_JoinGroupOnDragDesc"] = "拖动窗口到空白分区松手时，自动加入现有贴靠组",
         ["Setting_GroupFrame"] = "贴靠组边框",
         ["Setting_GroupFrameDesc"] = "组内窗口后方会有跟随主题的圆角底板；指针悬停在间隙上会出现分隔线，拖动即可一起调整窗口大小",
         ["Setting_FrameMaterial"] = "边框材质",
@@ -752,6 +758,6 @@ internal static class StringTables
         ["Notify_ElevatedBodyRepair"] = "{0} 正以管理员身份运行。“贴靠以管理员身份运行的应用”已打开，但 Enhanced Snap 当前没有管理员权限。选择此通知以在设置中修复。",
         ["Notify_AdminOffTitle"] = "无法贴靠以管理员身份运行的应用",
         ["Notify_AdminOffBody"] = "“贴靠以管理员身份运行的应用”已打开，但 Enhanced Snap 未以管理员权限启动。选择此通知以在设置中修复。",
-        ["Notify_UnsupportedOs"] = "Enhanced Snap 需要 Windows 11。",
+        ["Notify_UnsupportedOs"] = "Enhanced Snap 需要 Windows 10 1809（内部版本 17763）或更高版本。",
     };
 }

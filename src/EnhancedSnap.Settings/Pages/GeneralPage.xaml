@@ -85,6 +85,9 @@
                     <toolkit:SettingsCard Description="{x:Bind S.Setting_SnapAssistDesc}" Header="{x:Bind S.Setting_SnapAssist}" IsEnabled="{x:Bind Vm.ReplaceWindowsSnap, Mode=OneWay}">
                         <ToggleSwitch IsOn="{x:Bind Vm.SnapAssist, Mode=TwoWay}" OffContent="{x:Bind S.Toggle_Off}" OnContent="{x:Bind S.Toggle_On}" />
                     </toolkit:SettingsCard>
+                    <toolkit:SettingsCard Description="{x:Bind S.Setting_JoinGroupOnDragDesc}" Header="{x:Bind S.Setting_JoinGroupOnDrag}" IsEnabled="{x:Bind Vm.ReplaceWindowsSnap, Mode=OneWay}">
+                        <ToggleSwitch IsOn="{x:Bind Vm.JoinGroupOnDrag, Mode=TwoWay}" OffContent="{x:Bind S.Toggle_Off}" OnContent="{x:Bind S.Toggle_On}" />
+                    </toolkit:SettingsCard>
                     <toolkit:SettingsCard Description="{x:Bind S.Setting_GroupFrameDesc}" Header="{x:Bind S.Setting_GroupFrame}">
                         <ToggleSwitch IsOn="{x:Bind Vm.GroupFrame, Mode=TwoWay}" OffContent="{x:Bind S.Toggle_Off}" OnContent="{x:Bind S.Toggle_On}" />
                     </toolkit:SettingsCard>

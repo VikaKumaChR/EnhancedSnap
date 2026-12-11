@@ -1,4 +1,5 @@
 using System.Numerics;
+using EnhancedSnap.Core.Diagnostics;
 using EnhancedSnap.Core.Geometry;
 using EnhancedSnap.Core.Layouts;
 using EnhancedSnap.Core.Localization;
@@ -43,11 +44,11 @@ internal sealed class LayoutFlyout : PopupWindow
     private const nuint TabTimerId = 1;
     private const nuint HideTimerId = 2;
     private const uint TabDwellFallbackMs = 300;
-    private const float BarCardWidthEpx = 72;
     private const float CardSpacingEpx = 13;
     private const float TabMinWidthEpx = 64;   // a tab is its name and 12 epx either side, at least this wide (建議值)
     private const float TabPaddingEpx = 12;
     private const float TabFallbackEpx = 96;   // when the name can't be measured
+    private const float BarTabFontEpx = 14;
     private const float TabHeightEpx = 40; // a touch target (Learn, guidelines for targeting: 7.5 mm, about 40 × 40 epx)
     private const float TabSpacingEpx = 4;
     private const float TabGapEpx = 4;
@@ -88,6 +89,7 @@ internal sealed class LayoutFlyout : PopupWindow
     private float _hiddenY;
     private float _restY;
     private bool _hiding;
+    private string? _lastBackdropState;
     private uint _dwellMs = TabDwellFallbackMs;
     private float[] _tabWidths = [];
 
@@ -212,13 +214,14 @@ internal sealed class LayoutFlyout : PopupWindow
 
         float scale = (float)monitor.Display.Scale;
         var work = monitor.Display.WorkArea;
-        _cardSize = CardSize(BarCardWidthEpx * scale, Aspect(work), scale);
+        _cardSize = new Vector2(SnapBarCatalog.BarCardWidthEpx * scale,
+            MathF.Round((float)SnapBarCatalog.BarCardHeightEpx(Aspect(work)) * scale));
         float padding = 12 * scale;
         float paddingY = 12 * scale;
         float spacing = CardSpacingEpx * scale;
 
         // One size for every set, the widest and the tallest: switching sets moves nothing under the pointer.
-        _fit = SnapBarCatalog.FitColumns((work.Width / scale) - 32 - (2 * 12), BarCardWidthEpx, CardSpacingEpx);
+        _fit = SnapBarCatalog.FitColumns((work.Width / scale) - 32 - (2 * 12), SnapBarCatalog.BarCardWidthEpx, CardSpacingEpx);
         int columns = 1;
         int rows = 1;
         foreach (int count in _sets.Count > 0 ? _sets.Select(static s => s.Layouts.Count) : [_layouts.Count])
@@ -507,7 +510,7 @@ internal sealed class LayoutFlyout : PopupWindow
         _tabWidths = new float[_sets.Count > 1 ? _sets.Count : 0];
         for (int i = 0; i < _tabWidths.Length; i++)
         {
-            float text = _surfaces.MeasureWidth(Name(_sets[i].Set), MathF.Round(12 * scale), semibold: true) ?? (TabFallbackEpx - (2 * TabPaddingEpx)) * scale;
+            float text = _surfaces.MeasureWidth(Name(_sets[i].Set), MathF.Round((_bar ? BarTabFontEpx : 12) * scale), semibold: true) ?? (TabFallbackEpx - (2 * TabPaddingEpx)) * scale;
             _tabWidths[i] = MathF.Ceiling(MathF.Max(TabMinWidthEpx * scale, text + (2 * TabPaddingEpx * scale)));
         }
     }
@@ -528,8 +531,8 @@ internal sealed class LayoutFlyout : PopupWindow
     /// elevation 28 (fluent2.microsoft.design/elevation: the high elevation ramp, $shadow28, which Fluent gives bottom
     /// sheets, side navigation and raised tab bars — panels at a screen edge, like this one): a key layer (blur 28, y 14;
     /// 24 % light, 28 % dark) and an ambient layer (y 0; blur 8 and 20 % light, blur 2 and 20 % dark). The shadows are
-    /// cast by opaque sprites under the surface, so the acrylic never has to render inside an offscreen layer. None in
-    /// high contrast, which outlines with the stroke.
+    /// cast by transparent sprites with rectangular shadow masks, not opaque rectangles that can block the live backdrop.
+    /// None in high contrast, which outlines with the stroke.
     /// </summary>
     private void BuildPanelSurface(ContainerVisual panel)
     {
@@ -540,19 +543,46 @@ internal sealed class LayoutFlyout : PopupWindow
             AddShadowCaster(panel, radius, ShadowBlurEpx, ShadowOffsetEpx, Theme.Dark ? 0.28f : 0.24f);
         }
 
-        if (Theme.Acrylic)
+        // System policy controls the panel alpha. HostBackdropBrush is optional: its output
+        // may be an opaque color on some Windows/graphics configurations.
+        bool translucent = Theme.Acrylic;
+        if (translucent && !HostBackdropEnabled)
         {
-            var backdrop = C.CreateSpriteVisual();
-            backdrop.Brush = C.CreateHostBackdropBrush();
-            backdrop.Size = _panelSize;
-            var outline = C.CreateRoundedRectangleGeometry();
-            outline.Size = _panelSize;
-            outline.CornerRadius = new Vector2(radius);
-            backdrop.Clip = C.CreateGeometricClip(outline);
-            panel.Children.InsertAtTop(backdrop);
+            Log.Debug("Snap bar host backdrop unavailable; keeping the translucent tint");
+        }
+        bool backdropAvailable = false;
+        if (translucent && HostBackdropEnabled)
+        {
+            try
+            {
+                var backdrop = C.CreateSpriteVisual();
+                backdrop.Brush = C.CreateHostBackdropBrush();
+                backdrop.Opacity = SnapBarAppearance.BackdropOpacity;
+                backdrop.Size = _panelSize;
+                var outline = C.CreateRoundedRectangleGeometry();
+                outline.Size = _panelSize;
+                outline.CornerRadius = new Vector2(radius);
+                backdrop.Clip = C.CreateGeometricClip(outline);
+                panel.Children.InsertAtTop(backdrop);
+                backdropAvailable = true;
+            }
+            catch (Exception ex)
+            {
+                Log.Warn($"Snap bar backdrop unavailable; using translucent tint: {ex.Message}");
+            }
         }
 
-        var (surface, _, _) = Shapes.RoundedRect(C, Vector2.Zero, _panelSize, radius, Theme.PanelTint, Theme.PanelStroke, MathF.Max(1, Px(1)));
+        // Even an opaque host image leaves a visible contribution from the desktop underneath.
+        // When Windows transparency is off, return to the original solid base color.
+        byte alpha = SnapBarAppearance.TintAlpha(translucent, Theme.Dark);
+        string state = $"transparency={translucent}, hostBackdropEnabled={HostBackdropEnabled}, brush={backdropAvailable}, tintAlpha={alpha}";
+        if (state != _lastBackdropState)
+        {
+            Log.Info($"Snap bar appearance: {state}");
+            _lastBackdropState = state;
+        }
+        var tint = Color.FromArgb(alpha, Theme.PanelTint.R, Theme.PanelTint.G, Theme.PanelTint.B);
+        var (surface, _, _) = Shapes.RoundedRect(C, Vector2.Zero, _panelSize, radius, tint, Theme.PanelStroke, MathF.Max(1, Px(1)));
         panel.Children.InsertAtTop(surface);
     }
 
@@ -568,8 +598,11 @@ internal sealed class LayoutFlyout : PopupWindow
         var caster = C.CreateSpriteVisual();
         caster.Offset = new Vector3(inset, inset, 0);
         caster.Size = Vector2.Max(Vector2.One, _panelSize - new Vector2(2 * inset));
-        caster.Brush = C.CreateColorBrush(Color.FromArgb(255, Theme.PanelTint.R, Theme.PanelTint.G, Theme.PanelTint.B));
+        // Default SpriteVisual shadow policy uses the rectangular size, independent of brush alpha.
+        // The transparent caster itself must not obscure the acrylic or substitute a solid layer.
+        caster.Brush = C.CreateColorBrush(Color.FromArgb(0, 0, 0, 0));
         var shadow = C.CreateDropShadow();
+        shadow.SourcePolicy = CompositionDropShadowSourcePolicy.Default;
         shadow.BlurRadius = Px(blurEpx);
         shadow.Offset = new Vector3(0, Px(offsetEpx), 0);
         shadow.Color = Color.FromArgb((byte)MathF.Round(255 * alpha), 0, 0, 0);
@@ -689,8 +722,8 @@ internal sealed class LayoutFlyout : PopupWindow
             string name = Name(_sets[i].Set);
             int w = (int)labelSize.X;
             int h = (int)labelSize.Y;
-            var normal = AddSurfaceTo(_host, _surfaces.Text(name, w, h, Px(12), false, Theme.TextSecondary, TextAlign.Center), offset, labelSize);
-            var selected = AddSurfaceTo(_host, _surfaces.Text(name, w, h, Px(12), true, Theme.Text, TextAlign.Center), offset, labelSize);
+            var normal = AddSurfaceTo(_host, _surfaces.Text(name, w, h, Px(_bar ? BarTabFontEpx : 12), false, Theme.TextSecondary, TextAlign.Center), offset, labelSize);
+            var selected = AddSurfaceTo(_host, _surfaces.Text(name, w, h, Px(_bar ? BarTabFontEpx : 12), true, Theme.Text, TextAlign.Center), offset, labelSize);
             var rect = RectI.FromSize((int)offset.X, (int)offset.Y, (int)tabWidth, (int)tabHeight).Offset(_origin.X, _origin.Y);
             _tabs.Add(new Tab(rect, offset, tabWidth, shape, normal, selected));
             x += tabWidth + spacing;

@@ -52,7 +52,7 @@ Enhanced Snap 執行時會**關閉 Windows 貼齊並由自己接手**；暫停�
 
 ## 安裝
 
-需要 Windows 11（組建 22000 以上）、x64。
+需要 x64 Windows。MSI 和免安裝版最低支援 Windows 10 1809（組建 17763）。Windows 10 使用系統設定標題列、不透明背景與系統視窗邊角。Microsoft Store 版仍需要 Windows 11。
 
 - **[Microsoft Store](https://apps.microsoft.com/detail/9p14s84633ll?mode=direct)**（建議）：由 Store 安裝與更新。套件由
   Microsoft 簽章，Windows 不會對它發出警告。

@@ -17,13 +17,17 @@ internal static unsafe partial class WindowMessages
 {
     private const uint WM_SETTINGCHANGE = 0x001A;
     private const uint WM_NCDESTROY = 0x0082;
+    private const uint WM_CLOSE = 0x0010;
+    private const uint WM_EXITSIZEMOVE = 0x0232;
     private const nuint SPI_SETDESKWALLPAPER = 0x0014;
     private const nuint SubclassId = 1;
     private static Action? _wallpaperChanged;
+    private static Action? _saveNormalSize;
 
-    public static void WatchWallpaper(nint hwnd, Action changed)
+    public static void WatchWallpaper(nint hwnd, Action changed, Action? saveNormalSize = null)
     {
         _wallpaperChanged = changed;
+        _saveNormalSize = saveNormalSize;
         if (hwnd == 0 || !SetWindowSubclass(hwnd, &Proc, SubclassId, 0))
         {
             Log.Warn("Wallpaper changes are picked up on activation only (no window subclass)");
@@ -39,10 +43,16 @@ internal static unsafe partial class WindowMessages
             {
                 _wallpaperChanged?.Invoke();
             }
+            else if (msg is WM_EXITSIZEMOVE or WM_CLOSE)
+            {
+                // Capture after a resize, or before the window is destroyed by the close.
+                _saveNormalSize?.Invoke();
+            }
             else if (msg == WM_NCDESTROY)
             {
                 RemoveWindowSubclass(hwnd, &Proc, id);
                 _wallpaperChanged = null;
+                _saveNormalSize = null;
             }
         }
         catch (Exception ex)

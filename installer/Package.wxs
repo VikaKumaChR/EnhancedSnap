@@ -9,7 +9,7 @@
            Compressed="yes"
            Language="1033">
 
-    <SummaryInformation Description="Enhanced Snap – the Windows Snap replacement for Windows 11" />
+    <SummaryInformation Description="Enhanced Snap – the Windows Snap replacement for Windows 10 and Windows 11" />
     <MajorUpgrade AllowSameVersionUpgrades="yes"
                   DowngradeErrorMessage="A newer version of Enhanced Snap is already installed." />
     <!-- The development previews (numbered 1.0.0 to 2.3.0 before the public 1.0) used another upgrade code:
@@ -19,13 +19,13 @@
     </Upgrade>
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
-    <!-- Windows 11 only (build 22000+). MSI's VersionNT is frozen at 603 on Windows 10/11, so read the build. -->
-    <Property Id="WINBUILD">
+    <!-- Windows 10 1809 or later (build 17763+). MSI VersionNT is frozen at 603 on Windows 10/11, so read the build. -->
+    <Property Id="WINBUILD" Secure="yes">
       <RegistrySearch Id="WindowsBuildSearch" Root="HKLM" Key="SOFTWARE\Microsoft\Windows NT\CurrentVersion"
-                      Name="CurrentBuildNumber" Type="raw" />
+                      Name="CurrentBuildNumber" Type="raw" Bitness="always64" />
     </Property>
-    <Launch Condition="Installed OR WINBUILD &gt;= 22000"
-            Message="Enhanced Snap requires Windows 11 (build 22000 or later)." />
+    <Launch Condition="Installed OR WINBUILD &gt;= 17763"
+            Message="Enhanced Snap requires Windows 10 1809 (build 17763) or later." />
 
     <Icon Id="AppIcon" SourceFile="$(AssetsDir)EnhancedSnap.ico" />
     <Property Id="ARPPRODUCTICON" Value="AppIcon" />
@@ -87,7 +87,12 @@
                   ExeCommand="&quot;[INSTALLFOLDER]EnhancedSnap.exe&quot; --restore-snap"
                   Return="ignore" Execute="immediate" Impersonate="yes" />
 
+    <!-- Populate WINBUILD before evaluating the launch condition in both installation modes. -->
+    <InstallUISequence>
+      <LaunchConditions After="AppSearch" />
+    </InstallUISequence>
     <InstallExecuteSequence>
+      <LaunchConditions After="AppSearch" />
       <Custom Action="RestoreWindowsSnap" After="InstallInitialize" Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
       <Custom Action="LaunchEnhancedSnap" After="InstallFinalize" Condition="NOT Installed AND NOT REMOVE AND UILevel &gt;= 4" />
     </InstallExecuteSequence>

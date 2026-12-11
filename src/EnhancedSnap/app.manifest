@@ -13,7 +13,7 @@
 
   <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1">
     <application>
-      <!-- Windows 10 and Windows 11 share this GUID; the 22000 build check happens at startup. -->
+      <!-- Windows 10 and Windows 11 share this GUID; the minimum-build check happens at startup. -->
       <supportedOS Id="{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}" />
       <maxversiontested Id="10.0.26100.0" />
     </application>

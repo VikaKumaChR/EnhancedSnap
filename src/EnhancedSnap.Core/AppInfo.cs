@@ -29,8 +29,12 @@ public static class AppInfo
     /// <summary>Set this environment variable to isolate settings and logs (used by tests and the probe tool).</summary>
     public const string DataDirOverrideVariable = "ENHANCEDSNAP_DATA_DIR";
 
-    /// <summary>Lowest supported OS build. 22000 = Windows 11 21H2.</summary>
-    public const int MinimumWindowsBuild = 22000;
+    /// <summary>Lowest preview baseline: Windows 10 1809.</summary>
+    public const int MinimumWindowsBuild = 17763;
+    public const int FirstWindows11Build = 22000;
+
+    /// <summary>Win11-specific visual effects do not belong on the Win10 drag or placement path.</summary>
+    public static bool SupportsWindows11Effects => OperatingSystem.IsWindowsVersionAtLeast(10, 0, FirstWindows11Build);
 
     /// <summary>The GitHub repository: source, releases, documents and issues.</summary>
     public const string RepositoryUrl = "https://github.com/VikaKumaChR/EnhancedSnap";
