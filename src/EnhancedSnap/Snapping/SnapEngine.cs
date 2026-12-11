@@ -476,12 +476,12 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
         // Screen edges first (sides → halves, corners → quarters, top → fill), then the empty space of a group
         // under the pointer (Windows Snap fills that gap when the window is dropped there).
         var target = settings.EdgeSnapping ? EdgeTarget(monitor, cursor) : null;
-        if (target is null && _groups.EmptyZoneAt(cursor, monitor.Id) is { } gap)
+        if (target is null && settings.JoinGroupOnDrag && _groups.EmptyZoneAt(cursor, monitor.Id) is { } gap)
         {
             target = new EdgeSnap(monitor, gap.Group.Layout, gap.Zone, gap.Rect, gap.Group);
         }
 
-        if (target?.Rect != drag.Edge?.Rect)
+        if (target != drag.Edge)
         {
             drag.Edge = target;
             _overlays.ShowTarget(monitor, target?.Rect, drag.Hwnd);
@@ -800,7 +800,7 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
             return;
         }
 
-        if (drag.Edge is { } edge)
+        if (drag.Edge is { } edge && (edge.Group is null || _settings.JoinGroupOnDrag))
         {
             bool fill = edge.Layout.Id == LayoutCatalog.Full;
             SnapInto(hwnd, edge.Monitor, edge.Layout, [edge.Zone], isFill: fill, previousZones: null, assist: !fill, into: edge.Group);

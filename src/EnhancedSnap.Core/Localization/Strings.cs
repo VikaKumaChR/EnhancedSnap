@@ -340,6 +340,8 @@ public sealed partial class Strings
     public string Setting_SnapBarDesc => Get();
     public string Setting_SnapAssist => Get();
     public string Setting_SnapAssistDesc => Get();
+    public string Setting_JoinGroupOnDrag => Get();
+    public string Setting_JoinGroupOnDragDesc => Get();
     public string Setting_GroupFrame => Get();
     public string Setting_GroupFrameDesc => Get();
     public string Setting_FrameMaterial => Get();

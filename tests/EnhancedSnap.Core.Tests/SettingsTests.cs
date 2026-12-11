@@ -31,6 +31,21 @@ public class SettingsTests
     }
 
     [Fact]
+    public void Drag_gap_filling_is_on_for_existing_profiles_and_can_be_disabled_independently()
+    {
+        var existing = JsonSerializer.Deserialize("{}", SettingsJsonContext.Default.AppSettings)!;
+        Assert.True(existing.JoinGroupOnDrag);
+        existing.JoinGroupOnDrag = false;
+
+        string json = JsonSerializer.Serialize(existing, SettingsJsonContext.Default.AppSettings);
+        var back = JsonSerializer.Deserialize(json, SettingsJsonContext.Default.AppSettings)!;
+        Assert.False(back.JoinGroupOnDrag);
+        Assert.True(back.SnapBar);
+        Assert.True(back.SnapAssist);
+        Assert.True(back.EdgeSnapping);
+    }
+
+    [Fact]
     public void Normalize_clamps_hand_edited_values()
     {
         var settings = new AppSettings

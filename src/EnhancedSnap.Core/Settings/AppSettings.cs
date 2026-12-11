@@ -148,6 +148,9 @@ public sealed class AppSettings
     /// <summary>After snapping, offer the other open windows for the remaining zones.</summary>
     public bool SnapAssist { get; set; } = true;
 
+    /// <summary>Snap a dragged window into an empty zone of an existing group without using the layout bar.</summary>
+    public bool JoinGroupOnDrag { get; set; } = true;
+
     /// <summary>Draw the Edge-style rounded frame with resize dividers around snap groups.</summary>
     public bool GroupFrame { get; set; } = true;
 

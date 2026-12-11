@@ -80,6 +80,7 @@ public sealed partial class SettingsViewModel : INotifyPropertyChanged
     }
 
     public bool SnapAssist { get => _settings.SnapAssist; set => Set(_settings.SnapAssist, value, v => _settings.SnapAssist = v); }
+    public bool JoinGroupOnDrag { get => _settings.JoinGroupOnDrag; set => Set(_settings.JoinGroupOnDrag, value, v => _settings.JoinGroupOnDrag = v); }
 
     public bool GroupFrame { get => _settings.GroupFrame; set => Set(_settings.GroupFrame, value, v => _settings.GroupFrame = v); }
 
