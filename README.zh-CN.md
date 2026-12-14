@@ -8,6 +8,10 @@
 
 <p align="center"><a href="#安装">安装</a> · <a href="#文档">文档</a> · <a href="CHANGELOG.md">更新日志</a> · <a href="README.md">English</a> · <a href="README.zh-TW.md">正體中文</a></p>
 
+<p align="center"><img src="docs/images/demo-snap.gif" width="800" alt="几个重叠的终端窗口。把 PowerShell 拖到屏幕顶部，顶部的菜单显示 Top and bottom（上下分割）这组布局；把它放到“上面一个、下面两个”布局的左下区域。接着贴靠助手为剩下的每个区域列出其他窗口，三个窗口最终并排放好，保留圆角，彼此之间的间距也相同。"></p>
+
+<p align="center">把窗口拖到屏幕顶部、选一个布局，剩下的位置再从贴靠助手里挑选其他窗口：<br>几个窗口并排放好，互不遮挡，而且保留圆角和均匀的间距。</p>
+
 ---
 
 ## 为什么需要它
@@ -37,6 +41,16 @@ Enhanced Snap 运行时会**关闭 Windows 贴靠，由自己接手**；暂停�
 | 两个窗口接缝上的分隔线 | **每个间隙**都有亚克力分隔条，任何窗口都不会被压到小于它的最小尺寸 |
 | 可以贴靠以管理员身份运行的应用 | 同样可以，Windows 只询问一次（安装版和免安装版） |
 | 直角、一个挨一个 | 每个贴靠组后方都有 Edge 风格的**底板**，可选云母、云母 Alt、亚克力或纯色 |
+
+**选一组布局。** 把指针停在窗口的最大化按钮上，或把窗口拖到屏幕顶部，就会出现贴靠布局；
+把指针停在下方的组合名称上，即可在“默认”和“上下分割”之间切换。
+
+<p align="center"><img src="docs/images/demo-layout-sets.gif" width="800" alt="指针停在记事本的最大化按钮上，弹出贴靠布局菜单；把指针停在下方的组合名称上，布局就在 Default（默认）和 Top and bottom（上下分割）之间切换。接着把记事本拖到屏幕顶部：菜单先在顶部露出一截，再带着同样的两组布局完全展开；指针停在区域上时，会预览窗口将要放到的位置。"></p>
+
+**让整组窗口回来。** 一起贴靠的窗口会成为一个贴靠组，在任务视图、<kbd>Alt</kbd>＋<kbd>Tab</kbd> 和任务栏预览中显示为 **组 \| …**；
+选中它，组内的所有窗口就会一起回到前面。
+
+<p align="center"><img src="docs/images/demo-groups.gif" width="800" alt="Enhanced Snap 的设置、命令提示符和记事本三个窗口并排贴靠。在任务视图中，它们显示为 Group | Untitled - Notepad；单击这个组，三个窗口就一起回到屏幕上。"></p>
 
 ## 不只是 Windows 贴靠
 

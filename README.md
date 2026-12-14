@@ -8,6 +8,10 @@
 
 <p align="center"><a href="#install">Install</a> · <a href="#documentation">Documentation</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="README.zh-TW.md">正體中文</a> · <a href="README.zh-CN.md">简体中文</a></p>
 
+<p align="center"><img src="docs/images/demo-snap.gif" width="800" alt="Overlapping terminal windows. PowerShell is dragged to the top of the screen, where the snap bar shows its Top and bottom layouts, and dropped into the lower-left zone of the layout with one window on top and two below. Snap Assist then offers the other windows for each remaining zone, and the three windows end up side by side with rounded corners and even gaps."></p>
+
+<p align="center">Drag a window to the top of the screen, pick a layout, then pick a window for each space that's left:<br>your windows sit side by side, none hiding another, with rounded corners and even gaps.</p>
+
 ---
 
 ## Why
@@ -39,6 +43,16 @@ arranged become Enhanced Snap groups.
 | A divider on the seam between two windows | An acrylic divider on **every gap**, and no window is squeezed below its minimum size |
 | Snaps apps running as administrator | The same, after one prompt (installer and ZIP versions) |
 | Square corners, edge to edge | An Edge-style **frame behind each group** in Mica, Mica Alt, Acrylic or a solid color |
+
+**Pick a set of layouts.** Point at a window's maximize button, or drag the window to the top of the screen, and the
+layouts appear. Rest the pointer on a set's name below them to switch between Default and Top and bottom.
+
+<p align="center"><img src="docs/images/demo-layout-sets.gif" width="800" alt="Pointing at Notepad's maximize button opens the snap layouts flyout; resting the pointer on the set names below it switches the layouts between Default and Top and bottom. Then Notepad is dragged to the top of the screen: the snap bar peeks out, slides down with the same two sets, and pointing at a zone previews where the window will go."></p>
+
+**Bring a group back.** Windows you snap together become a group. Task View, <kbd>Alt</kbd> + <kbd>Tab</kbd> and
+taskbar previews show it as **Group \| …**; pick it and all its windows come back at once.
+
+<p align="center"><img src="docs/images/demo-groups.gif" width="800" alt="Enhanced Snap's settings, Command Prompt and Notepad snapped side by side. In Task View they appear as Group | Untitled - Notepad; clicking the group brings all three windows back together."></p>
 
 ## More than Windows Snap
 
