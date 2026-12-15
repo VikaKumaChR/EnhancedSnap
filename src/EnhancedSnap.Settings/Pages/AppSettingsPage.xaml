@@ -38,6 +38,29 @@
                 </ComboBox>
             </toolkit:SettingsCard>
 
+            <TextBlock Style="{StaticResource SectionHeaderTextBlockStyle}" Text="{x:Bind S.Update_Section}" />
+            <StackPanel x:Name="GitHubUpdateControls" Spacing="{StaticResource SettingsCardSpacing}">
+                <toolkit:SettingsCard Header="{x:Bind S.Update_Automatic}" Description="{x:Bind S.Update_AutomaticDesc}">
+                    <toolkit:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE895;" /></toolkit:SettingsCard.HeaderIcon>
+                    <ComboBox SelectedIndex="{x:Bind Vm.UpdateModeIndex, Mode=TwoWay}" AutomationProperties.Name="{x:Bind S.Update_Automatic}">
+                        <ComboBoxItem Content="{x:Bind S.Update_Manual}" />
+                        <ComboBoxItem Content="{x:Bind S.Update_Notify}" />
+                        <ComboBoxItem Content="{x:Bind S.Update_Download}" />
+                    </ComboBox>
+                </toolkit:SettingsCard>
+                <toolkit:SettingsCard Header="{x:Bind S.Update_Section}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button x:Name="CheckUpdatesButton" Content="{x:Bind S.Update_Check}" Click="CheckUpdates_Click" />
+                        <Button x:Name="ApplyUpdateButton" Click="ApplyUpdate_Click" Visibility="Collapsed" />
+                    </StackPanel>
+                </toolkit:SettingsCard>
+                <ProgressBar x:Name="UpdateProgressBar" Minimum="0" Maximum="100" Visibility="Collapsed"
+                             AutomationProperties.Name="{x:Bind S.Update_Verifying}" />
+                <TextBlock x:Name="UpdateStatusText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                <HyperlinkButton x:Name="OpenReleaseButton" Content="{x:Bind S.Update_OpenRelease}" Click="OpenRelease_Click" Visibility="Collapsed" />
+            </StackPanel>
+            <TextBlock x:Name="StoreUpdateMessage" Text="{x:Bind S.Update_Store}" TextWrapping="Wrap" Visibility="Collapsed" />
+
             <!-- About: feedback and the former About page's tools, then the About expander, last on the page. -->
             <TextBlock Style="{StaticResource SectionHeaderTextBlockStyle}" Text="{x:Bind S.Section_About}" />
             <controls:ClickableSettingsCard Click="Feedback_Click" Description="{x:Bind S.Feedback_Desc}" Header="{x:Bind S.Feedback_Title}">

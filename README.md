@@ -2,7 +2,7 @@
 
 <h1 align="center">Enhanced Snap</h1>
 
-<p align="center">The Windows Snap replacement for Windows 11, with rounded corners and even spacing.</p>
+<p align="center">Custom snap layouts for Windows 10 and 11, with rounded corners on Windows 11 and even spacing.</p>
 
 <p align="center"><a href="https://apps.microsoft.com/detail/9p14s84633ll?mode=direct"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Download from the Microsoft Store"></a></p>
 
@@ -32,10 +32,10 @@ arranged become Enhanced Snap groups.
 | --- | --- |
 | Snap layouts on the maximize button and <kbd>Win</kbd> + <kbd>Z</kbd> | The same flyout, with Windows' layouts and **snap suggestions** in Windows' own look, plus a full-size preview of the zone you point at; **the same sets as the snap bar** |
 | Drag to a side, a corner or the top; the snap bar | The same gestures, and windows **keep their rounded corners and spacing**; near the top the snap bar peeks, and slides all the way down when the pointer reaches the top centre |
-| The snap bar always offers the same few layouts | **Your own layouts in the snap layout menu**: Default, Top and bottom and a Custom set of up to 12; rest the pointer on a set's name to switch, or turn the wheel while you drag |
+| The snap bar always offers the same few layouts | **Your own layouts in the snap layout menu**: Default, Top and bottom and a Custom set of up to 12; all enabled layouts appear directly in the top bar, preferred set first. Default and Top and bottom can be turned off independently. The preferred-group selector appears only when multiple groups are available. The maximize-button flyout retains tabs |
 | Snap Assist | Live thumbnails in the remaining zones; mouse or keyboard |
 | Snap groups in taskbar previews, <kbd>Alt</kbd> + <kbd>Tab</kbd> and Task View | The same **Group \| …** entries — peek from the taskbar, click to bring the group back, **X closes all its windows** — listed first when you switch from one of its windows |
-| A group's empty zone stays empty until Snap Assist runs again | **Drag any window into the empty space** and it joins the group |
+| A group's empty zone stays empty until Snap Assist runs again | **Drag any window into the empty space** to join the group (optional; disable in General) |
 | A divider on the seam between two windows | An acrylic divider on **every gap**, and no window is squeezed below its minimum size |
 | Snaps apps running as administrator | The same, after one prompt (installer and ZIP versions) |
 | Square corners, edge to edge | An Edge-style **frame behind each group** in Mica, Mica Alt, Acrylic or a solid color |
@@ -52,8 +52,8 @@ arranged become Enhanced Snap groups.
 - **Live** – change the spacing or a layout and snapped windows re-flow at once; they stay in their zones when the
   resolution, taskbar or monitors change.
 - **Restore on unsnap** – drag a snapped window out and it gets its original size back.
-- **Light** – no timers or polling while idle, about 7 MB of memory.
-- **Private** – no telemetry and no network connections.
+- **Lightweight by design** – snapping is event-driven. Optional automatic update checks run about once a day.
+- **Private** – no telemetry. Only the optional GitHub update feature connects to the network.
 - **Excluded apps**, **launch at sign-in**, **English / 繁體中文 / 简体中文**.
 
 ## Install
@@ -78,6 +78,18 @@ doesn't, delete the file. Smart App Control has no per-app exception: if it bloc
 More in [code signing](docs/CODE_SIGNING.md).
 
 </details>
+
+## Updates
+
+In **Settings → Updates**, select **Check for updates** for the latest stable release of Enhanced Snap, or choose a mode:
+
+| Mode | Behavior |
+| --- | --- |
+| Manual only (default) | No background update requests. Check whenever you want. |
+| Check and notify | Checks about once a day and notifies you if a newer version is available. |
+| Check and download | Also downloads the matching MSI in the background when running without administrator rights. |
+
+MSI downloads are size- and SHA-256-verified, and installation still requires your confirmation in Windows Installer. No silent installation of unsigned packages. An elevated engine only checks and notifies; an explicit Download and install action in Settings uses an administrator-only cache if necessary. Portable users download a new ZIP from Releases, and the Store edition updates through the Store.
 
 ## Documentation
 

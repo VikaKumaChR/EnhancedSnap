@@ -1,13 +1,13 @@
 <#
 .SYNOPSIS
   Snap bar pop down test (suggestion00) against a running engine in TEST MODE started with --verbose
-  (ENHANCEDSNAP_TEST_WINDOW_TITLE="EnhancedSnap Test Window"): the sets it offers (classic, horizontal, custom),
-  switching by hover (only after the system hover time) and by the wheel, the set kept for the next drag, a drop into a
+  (ENHANCEDSNAP_TEST_WINDOW_TITLE="EnhancedSnap Test Window"): the unified gallery (classic, horizontal, custom),
+  the preferred group first, no tab/wheel switching in the top bar, and a drop into a
   custom layout's zone; while a window is dragged towards the top, the pop down peeking, sliding all the way down,
   back up and away (with a drag that starts at the top, or in the strip its edge peeks into, having to leave it first,
   and nothing for a title bar pressed without moving); simulated drag steps run the same code as a real drag; the
   maximize button's flyout
-  offering the same sets, opening on the one picked last in either; and everything standing down while Windows Snap
+  offering the same layouts with tabs, opening on its selected group; and everything standing down while Windows Snap
   is (as if) switched back on. Driven by engine debug messages (13 pop down and simulated Windows Snap, 14 pointer and
   simulated drag steps, 15 wheel, 4 flyout, 8 hide) and read back from the engine's log: no synthetic mouse or keyboard
   input, Windows Snap is not touched.
@@ -120,37 +120,26 @@ try {
     "scale $scale, work area $($work.R - $work.L)x$($work.B - $work.T), hover time $hover ms, display above: $displayAbove"
     [void](NewLines)
 
-    "--- the pop down opens on the classic set (default snap), with the horizontal and custom sets as tabs"
+    "--- the top bar opens with default layouts first and all enabled groups together"
     Debug 13 0 $window 700
     $lines = NewLines
-    $shown = Matching $lines 'Test: snap bar Classic \[(.+)\] of Classic/Horizontal/Custom'
-    Expect 'classic set first, three tabs' ($shown.Count -eq 1) $(if ($shown) { $shown[0] -replace '^.*Test: ', '' } else { ($lines -join ' | ') })
-    Shot 'b1-classic.png'
+    $shown = Matching $lines 'Test: snap bar Classic \[.*custom-snapbartest.*\] at '
+    Expect 'one gallery, custom included with default layouts' ($shown.Count -eq 1 -and $shown[0] -notmatch 'of Classic/') ($shown -join ' | ')
+    Shot 'b1-unified.png'
 
-    "--- hover: a pointer passing over a tab doesn't switch; one resting there for the hover time does"
-    $early = [math]::Min(120, [int]($hover / 3))
-    Debug 14 1 $window $early
-    $passing = Matching (NewLines) 'Snap bar set by hover'
-    Expect "no switch $early ms after reaching the Horizontal tab" ($passing.Count -eq 0) ($passing -join ' | ')
-    Start-Sleep -Milliseconds ($hover + 250)
-    $rested = Matching (NewLines) 'Snap bar set by hover: Horizontal \[rows, top-two-thirds, top-main, three-rows\]'
-    Expect 'the horizontal set after resting on its tab' ($rested.Count -eq 1)
-    Shot 'b2-horizontal.png'
-
-    "--- the wheel: down for the next set, round and round; up for the previous one"
+    "--- no category tab on hover, no set switching on wheel"
+    Debug 14 1 $window ($hover + 250)
+    Expect 'no category hover target' ((Matching (NewLines) 'Test: pointer at|Snap bar set by hover').Count -eq 0)
     Debug 15 1 $window 350
-    $custom = Matching (NewLines) 'Snap bar set by wheel: Custom \[custom-snapbartest, main-stack\]'
-    Expect 'wheel down: the custom set, in the user''s order' ($custom.Count -eq 1)
-    Shot 'b3-custom.png'
-    Debug 15 1 $window 350
-    Expect 'wheel down again: back round to classic' ((Matching (NewLines) 'Snap bar set by wheel: Classic').Count -eq 1)
-    Debug 15 0 $window 350
-    Expect 'wheel up: custom again' ((Matching (NewLines) 'Snap bar set by wheel: Custom').Count -eq 1)
+    $wheel = NewLines
+    Expect 'wheel leaves gallery unchanged' ((Matching $wheel 'Snap bar set by wheel').Count -eq 0 -and (Matching $wheel 'Test: wheel down, snap bar Classic \[').Count -eq 1)
 
-    "--- the next drag opens on the set picked last"
+    "--- custom preference puts custom cards first without hiding default layouts"
     Debug 8 0 $window 300
-    Debug 13 3 $window 700
-    Expect 'opens on the custom set' ((Matching (NewLines) 'Test: snap bar Custom \[').Count -eq 1)
+    Debug 13 2 $window 700
+    $custom = Matching (NewLines) 'Test: snap bar Custom \[custom-snapbartest, main-stack, .+\] at '
+    Expect 'custom first, other cards still available' ($custom.Count -eq 1) ($custom -join ' | ')
+    Shot 'b3-custom-first.png'
 
     "--- drop on the first zone of the custom layout"
     Debug 14 100 $window 300
@@ -249,7 +238,7 @@ try {
     Expect 'moved to 60 epx down: it peeks' ($s -match '^60 epx below the top, snap bar peeking') $s
     Debug 13 8 $window 450
 
-    "--- the maximize button's flyout (Win + Z) offers the same sets, opening on the one picked last in either"
+    "--- the maximize button's flyout (Win + Z) retains the same three tabs"
     Debug 13 1 $window 700
     Debug 8 0 $window 300
     [void](NewLines)
@@ -262,7 +251,7 @@ try {
     Shot 'b8-flyout-default.png'
     Debug 8 0 $window 300
     Debug 13 3 $window 700
-    Expect 'the next pop down opens on the set picked in the flyout' ((Matching (NewLines) 'Test: snap bar Classic \[').Count -eq 1)
+    Expect 'the next pop down places the group picked in the flyout first' ((Matching (NewLines) 'Test: snap bar Classic \[').Count -eq 1)
     Debug 8 0 $window 300
 
     "--- Windows Snap switched back on (simulated in test mode, the real setting is not touched): Enhanced Snap stands down"

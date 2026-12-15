@@ -1,14 +1,13 @@
 # Privacy policy
 
-**Enhanced Snap** · effective 2 November 2026 (version 1.0)
+**Enhanced Snap** · Update feature
 
-Enhanced Snap is a window-management utility that runs entirely on your PC. It does not collect, store, transmit,
-sell or share personal information.
+Enhanced Snap is a window-management utility. Window management runs locally on your PC; the optional update feature connects to the public GitHub repository. Enhanced Snap does not collect, sell, or share personal information, and does not send window contents, settings, or diagnostic logs to a service.
 
 ## What Enhanced Snap does on your PC
 
-- **No network access.** Enhanced Snap makes no network connections: no telemetry, analytics, advertising, accounts
-  or crash reporting.
+- **No telemetry.** Enhanced Snap does not run analytics, advertising, accounts or crash reporting.
+- **Optional updates.** When you manually check for an update or enable automatic checks, Enhanced Snap requests release metadata from the public VikaKumaChR/EnhancedSnap repository on GitHub. If you request or enable update downloads, it fetches the release installers and checksums. GitHub receives normal connection metadata (such as your IP address) according to its own privacy notice. No window data, local diagnostic logs, or account credentials are uploaded. Automatic update access can be turned off in Settings.
 - **Windows and pointer.** To snap windows it follows window moves and the pointer position while you drag a window,
   and reads window positions, sizes, titles and app names to arrange them, group them and label snap groups.
 - **Keyboard shortcuts.** It watches for its shortcuts — Win + arrow keys, Win + Z, Alt + Tab, Win + Tab, and Shift or
@@ -24,7 +23,7 @@ sell or share personal information.
 - Settings: `settings.json`, and diagnostic logs (when Enhanced Snap starts and stops, and errors; they can include
   the names of apps involved), in `%LOCALAPPDATA%\EnhancedSnap`. The Microsoft Store version keeps them in its own
   package folder, which Windows deletes when you uninstall the app.
-- These files never leave your PC. You can delete them at any time (*Settings → About → Open settings folder*).
+- These settings and logs never leave your PC. Downloaded update files and check timestamps are stored locally. Normal update files can be managed via *Settings → About → Open settings folder*. Explicit administrator-mode updates are staged in the administrator-only Enhanced Snap Update Cache under Program Files; no background elevated downloads or silent installation occur.
 
 ## Children
 

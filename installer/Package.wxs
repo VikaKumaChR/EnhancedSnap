@@ -50,7 +50,7 @@
              this shortcut, names it "Enhanced Snap" and pins this shortcut. -->
         <Shortcut Id="AppShortcut"
                   Name="Enhanced Snap"
-                  Description="Snap windows with rounded corners and even spacing"
+                  Description="Arrange windows with custom layouts and even spacing"
                   Target="[INSTALLFOLDER]EnhancedSnap.exe"
                   WorkingDirectory="INSTALLFOLDER"
                   Icon="AppIcon">

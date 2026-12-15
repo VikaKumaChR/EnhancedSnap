@@ -6,6 +6,7 @@ using EnhancedSnap.Core.Geometry;
 using EnhancedSnap.Core.Interop;
 using EnhancedSnap.Core.Localization;
 using EnhancedSnap.Core.Settings;
+using EnhancedSnap.Core.Updates;
 using EnhancedSnap.Engine.Input;
 using EnhancedSnap.Engine.Native;
 using EnhancedSnap.Engine.Overlay;
@@ -27,6 +28,7 @@ internal sealed unsafe class EngineHost : IDisposable
     private const uint DisplayDebounceMs = 400;
     private const uint SPI_SETCLIENTAREAANIMATION = 0x1043;
     private const uint SPI_SETHIGHCONTRAST = 0x0043;
+    private const uint UpdateAvailableMessage = WM_APP + 0x1E0;
 
     /// <summary>WM_APP+0x1F0..0x1FF: test-mode debug commands (see <see cref="SnapEngine.DebugCommand"/>).</summary>
     private const uint DebugCommandBase = WM_APP + 0x1F0;
@@ -43,6 +45,12 @@ internal sealed unsafe class EngineHost : IDisposable
     private nint _energySaverNotification;
     private nint _batterySaverNotification;
     private bool _disposed;
+    private readonly object _updateLock = new();
+    private UpdateMode _activeUpdateMode;
+    private CancellationTokenSource? _updateLifetime;
+    private (Version Version, bool Downloaded)? _updateNotice;
+    private Version? _lastNotifiedUpdate;
+    private SettingsPage _notificationPage = SettingsPage.General;
 
     public EngineHost(AppSettings settings)
     {
@@ -82,6 +90,7 @@ internal sealed unsafe class EngineHost : IDisposable
         SyncWindowsSnap();
 
         EfficiencyMode.EnableForProcess();
+        ConfigureAutomaticUpdates();
         Log.Info($"Engine ready (replace Windows Snap={WindowsSnapOverride.IsApplied}, administrator={Elevation.IsElevated}, energy saver={_system.EnergySaverActive}, transparency={_system.TransparencyEnabled}, animations={_system.AnimationsEnabled})");
 
         // "Snap apps running as administrator" is on but this engine has no administrator rights (Program logged why):
@@ -157,6 +166,7 @@ internal sealed unsafe class EngineHost : IDisposable
         }
 
         _disposed = true;
+        StopAutomaticUpdates();
         WindowsSnapOverride.Restore(); // first: Windows Snap must come back even if anything below fails
         _input?.Dispose();
         _input = null;
@@ -265,6 +275,10 @@ internal sealed unsafe class EngineHost : IDisposable
 
             case InputHook.WM_APP_SNAPBARWHEEL:
                 _engine?.OnSnapBarWheel(wParam != 0 ? 1 : -1);
+                return true;
+
+            case UpdateAvailableMessage:
+                ShowUpdateNotice();
                 return true;
 
             case IpcMessages.EngineSettingsChanged:
@@ -379,8 +393,10 @@ internal sealed unsafe class EngineHost : IDisposable
         {
             case NIN_SELECT:
             case NIN_KEYSELECT:
-            case NIN_BALLOONUSERCLICK: // the notifications point to Settings → General (administrator mode)
                 LaunchSettings(SettingsPage.General);
+                break;
+            case NIN_BALLOONUSERCLICK:
+                LaunchSettings(_notificationPage);
                 break;
             case WM_CONTEXTMENU:
                 int command = _tray?.ShowMenu(x, y, paused: !_settings.Enabled) ?? 0;
@@ -442,6 +458,7 @@ internal sealed unsafe class EngineHost : IDisposable
         var settings = SettingsStore.Load();
         _settings = settings;
         Strings.Use(settings.Language);
+        ConfigureAutomaticUpdates();
         _engine?.ApplySettings(settings);
         _tray?.SetPaused(!settings.Enabled);
         ApplyReplacement();
@@ -514,7 +531,56 @@ internal sealed unsafe class EngineHost : IDisposable
         string body = AppInfo.IsPackaged ? s.Notify_ElevatedBodyPackaged // no administrator mode in the Store package
             : AdminModeBroken ? s.Notify_ElevatedBodyRepair
             : s.Notify_ElevatedBody;
+        _notificationPage = SettingsPage.General;
         _tray?.ShowNotification(s.Notify_ElevatedTitle, s.Format(body, processName));
+    }
+
+    private void ConfigureAutomaticUpdates()
+    {
+        var mode = AppInfo.IsPackaged || WindowRules.TestWindowTitle is not null ? UpdateMode.Manual : _settings.Updates;
+        if (mode == _activeUpdateMode) return;
+        StopAutomaticUpdates();
+        _activeUpdateMode = mode;
+        if (mode == UpdateMode.Manual) return;
+
+        var source = new CancellationTokenSource();
+        _updateLifetime = source;
+        CancellationToken token = source.Token;
+        nint hwnd = _hwnd;
+        bool elevated = Elevation.IsElevated || GitHubUpdates.IsElevated;
+        _ = Task.Run(() => AutomaticUpdates.RunAsync(mode, elevated, (version, downloaded) =>
+        {
+            lock (_updateLock)
+            {
+                if (token.IsCancellationRequested) return;
+                _updateNotice = (version, downloaded);
+            }
+            Win32.PostMessage(hwnd, UpdateAvailableMessage, 0, 0);
+        }, token), token);
+    }
+
+    private void StopAutomaticUpdates()
+    {
+        _updateLifetime?.Cancel();
+        _updateLifetime?.Dispose();
+        _updateLifetime = null;
+        lock (_updateLock) _updateNotice = null;
+    }
+
+    private void ShowUpdateNotice()
+    {
+        (Version Version, bool Downloaded)? notice;
+        lock (_updateLock)
+        {
+            notice = _updateNotice;
+            _updateNotice = null;
+        }
+        if (_activeUpdateMode == UpdateMode.Manual || notice is not { } update || update.Version == _lastNotifiedUpdate)
+            return;
+        _lastNotifiedUpdate = update.Version;
+        _notificationPage = SettingsPage.Settings;
+        var s = Strings.Current;
+        _tray?.ShowNotification(s.Update_Section, s.Format(update.Downloaded ? s.Update_Ready : s.Update_Reminder, update.Version));
     }
 
     /// <summary>Administrator mode is on, yet this engine runs without administrator rights (installer and ZIP versions).</summary>
