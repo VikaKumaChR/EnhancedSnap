@@ -101,7 +101,7 @@ scaled by each monitor's DPI.
 
 | Situation | Cost |
 | --- | --- |
-| Idle | No timers, no polling; blocked in `GetMessage`; EcoQoS; 6.8 MB private memory measured; about 12 MB with a snap group and its thumbnails |
+| Idle | No snapping timers or polling (optional daily non-Store update checks); blocked in `GetMessage`; EcoQoS; 6.8 MB private memory measured; about 12 MB with a snap group and its thumbnails |
 | Typing (Win+Arrow override on, or groups in the taskbar) | One LL-hook callback per key on a dedicated thread; other keys return immediately (Tab only checks for a held Alt or Win) |
 | Moving the mouse (maximize hover, Snap Assist or the snap bar on) | One LL-hook callback per mouse message on the same thread, which only resets a timer; a single `WM_NCHITTEST` after 300 ms of rest; a wheel notch is only checked against the pop down being down during a drag |
 | Dragging | Per-drag hooks + 33 ms modifier check; overlay animations run in DWM's compositor |
@@ -120,7 +120,7 @@ and `GUID_POWER_SAVING_STATUS` (older builds) — event driven.
 
 ## 6. Security & permissions
 
-- No DLL injection, no services, no network access. Elevation only when the user turns on *Snap apps running as
+- No DLL injection or services. Window management is local and has no telemetry; optional updates connect only to GitHub Releases. Elevation only when the user turns on *Snap apps running as
   administrator* (section 7, Administrator mode).
 - Per-user install; settings and logs under `%LOCALAPPDATA%\EnhancedSnap` (the Store package's copy is redirected to
   its own folder, section 9).

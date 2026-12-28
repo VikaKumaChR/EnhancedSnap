@@ -23,11 +23,8 @@ internal sealed record SnapSuggestion(LayoutDefinition Layout, nint[] Windows);
 /// zones show the app's icon — one click snaps them all. Hovering a zone also previews it full-size on the monitor
 /// (Windows doesn't).
 /// <para>
-/// Both offer the same sets of layouts (suggestion00), one tab each below the cards: default (default snap: what
-/// Windows offers), top and bottom, and the user's own (customization). A tab shows its set when the pointer rests on it
-/// for the system hover time (a pointer passing over doesn't); in the flyout a click does too, and while a window is
-/// dragged the mouse wheel. The panel keeps one size for every set, so nothing under the pointer moves when the set
-/// changes; a set with more layouts than fit in a row wraps into even rows.
+/// The maximize flyout offers the default, top and bottom, and custom layouts as tabs. The drag-to-top bar instead
+/// displays all enabled layouts directly in a single gallery, preferred group first, wrapping into even rows.
 /// </para>
 /// <para>
 /// The pop down behaves like Windows' snap bar: while a window is dragged towards the top it peeks — only its blank
@@ -73,7 +70,7 @@ internal sealed class LayoutFlyout : PopupWindow
     private ContainerVisual? _host;
     private ContainerVisual? _cardLayer;
     private ContainerVisual? _panel;
-    private ContainerVisual? _content; // the pop down's cards and tabs: hidden while it only peeks
+    private ContainerVisual? _content; // the pop down's cards: hidden while it only peeks
     private ShapeVisual? _indicator;
     private Vector2 _cardSize;
     private Vector2 _padding;
@@ -209,7 +206,7 @@ internal sealed class LayoutFlyout : PopupWindow
     public void ShowBar(nint window, MonitorZones monitor, FluentTheme theme, IReadOnlyList<SnapBarGroup> sets, int active, bool expand)
     {
         var bounds = monitor.Display.Bounds;
-        Begin(window, monitor, new PointI(bounds.Center.X, bounds.Top), sets, active);
+        Begin(window, monitor, new PointI(bounds.Center.X, bounds.Top), SnapBarCatalog.ForDragBar(sets, active), 0);
         _suggestions = [];
 
         float scale = (float)monitor.Display.Scale;
@@ -220,29 +217,27 @@ internal sealed class LayoutFlyout : PopupWindow
         float paddingY = 12 * scale;
         float spacing = CardSpacingEpx * scale;
 
-        // One size for every set, the widest and the tallest: switching sets moves nothing under the pointer.
-        _fit = SnapBarCatalog.FitColumns((work.Width / scale) - 32 - (2 * 12), SnapBarCatalog.BarCardWidthEpx, CardSpacingEpx);
-        int columns = 1;
-        int rows = 1;
-        foreach (int count in _sets.Count > 0 ? _sets.Select(static s => s.Layouts.Count) : [_layouts.Count])
-        {
-            var grid = SnapBarCatalog.Grid(count, _fit);
-            columns = Math.Max(columns, grid.Columns);
-            rows = Math.Max(rows, grid.Rows);
-        }
-
-        bool tabs = _sets.Count > 1;
+        // The unified gallery wraps into even rows. On narrow/short screens, shrink thumbnails only as needed
+        // so every selected layout remains accessible, including custom layouts at the end.
+        float availableWidth = Math.Max(1, work.Width - (32 * scale) - (2 * padding));
+        float availableHeight = Math.Max(1, work.Height - ((RestTopEpx + ShadowBlurEpx + ShadowOffsetEpx) * scale) - (2 * paddingY));
+        _fit = SnapBarCatalog.FitColumns(availableWidth, _cardSize.X, spacing);
+        var (columns, rows) = SnapBarCatalog.Grid(Math.Max(1, _layouts.Count), _fit);
         float cardsWidth = (columns * _cardSize.X) + ((columns - 1) * spacing);
         float cardsHeight = (rows * _cardSize.Y) + ((rows - 1) * spacing);
-        float width = MathF.Round((padding * 2) + MathF.Max(cardsWidth, tabs ? TabsWidth(scale) : 0));
-        float height = MathF.Round(paddingY + cardsHeight + (tabs ? (TabGapEpx + TabHeightEpx + TabBottomEpx) * scale : paddingY));
+        float shrink = Math.Min(1, Math.Min(availableWidth / cardsWidth, availableHeight / cardsHeight));
+        _cardSize *= shrink;
+        spacing *= shrink;
+        cardsWidth *= shrink;
+        cardsHeight *= shrink;
+        float width = MathF.Round((padding * 2) + cardsWidth);
+        float height = MathF.Round((paddingY * 2) + cardsHeight);
 
         _padding = new Vector2(padding, paddingY);
         _spacing = spacing;
         _columns = columns;
         _panelSize = new Vector2(width, height);
         _cardArea = RectI.FromSize((int)MathF.Round((width - cardsWidth) / 2), (int)MathF.Round(paddingY), (int)MathF.Round(cardsWidth), (int)MathF.Round(cardsHeight));
-        _tabTop = MathF.Round(paddingY + cardsHeight + (TabGapEpx * scale));
 
         // The canvas: from the top of the work area down past the expanded panel, with room for the shadow around it.
         float shadowReach = MathF.Ceiling((ShadowBlurEpx + ShadowOffsetEpx) * scale);
@@ -398,7 +393,7 @@ internal sealed class LayoutFlyout : PopupWindow
             Root.Children.InsertAtTop(_panel);
             BuildPanelSurface(_panel);
 
-            // While it peeks, its edge is blank, like Windows' own: the cards and tabs show as it comes down.
+            // While it peeks, its edge is blank, like Windows' own: the cards show as it comes down.
             _content = C.CreateContainerVisual();
             _content.Size = _panelSize;
             _content.Opacity = IsExpanded ? 1f : 0f;
@@ -679,8 +674,7 @@ internal sealed class LayoutFlyout : PopupWindow
         new(left + (column * (_cardSize.X + _spacing)), _padding.Y + (row * (_cardSize.Y + _spacing)));
 
     /// <summary>
-    /// The pop down's active set, centred in the card area (a set with fewer cards than the widest, or a shorter last
-    /// row, leaves even space on both sides).
+    /// The pop down's unified gallery, centred in the card area; a shorter last row leaves even space on both sides.
     /// </summary>
     private void BuildSet()
     {

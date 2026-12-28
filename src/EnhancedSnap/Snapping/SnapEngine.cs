@@ -174,7 +174,8 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
     {
         var previous = _settings;
         Volatile.Write(ref _settings, settings);
-        if (previous.SnapBarLayouts.StartSet != settings.SnapBarLayouts.StartSet)
+        if (previous.SnapBarLayouts.StartSet != settings.SnapBarLayouts.StartSet
+            || !SnapBarCatalog.AvailableSets(settings).Contains(_snapBarSet))
         {
             _snapBarSet = settings.SnapBarLayouts.StartSet;
         }
@@ -1220,7 +1221,7 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
         Log.Debug($"Flyout on {monitor.Display.GdiDeviceName}: {_flyout.Describe()}");
     }
 
-    /// <summary>The pop down while a window is dragged (suggestion00): the same sets as the flyout, on the one picked last.</summary>
+    /// <summary>The pop down while a window is dragged: one gallery, with the flyout’s last selected group first.</summary>
     private void ShowSnapBar(nint hwnd, MonitorZones monitor, bool expand)
     {
         if (_snapBar is null)
@@ -1255,7 +1256,7 @@ internal sealed unsafe class SnapEngine : IInputPolicy, IDisposable
     }
 
     /// <summary>
-    /// A set picked in either menu is the one both open with next, until the engine restarts. It doesn't change the
+    /// A set picked in the flyout is shown first in both menus next time, until the engine restarts. It doesn't change the
     /// set they start with (Settings, Layouts): that stays the user's choice.
     /// </summary>
     private void OnSetChanged(LayoutFlyout source, string name, SnapBarSet set, string how)

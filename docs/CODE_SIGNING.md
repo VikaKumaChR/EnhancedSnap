@@ -40,4 +40,4 @@ from downloads over time.
 
 ## Privacy
 
-Enhanced Snap makes no network connections ([privacy policy](../PRIVACY.md)).
+Enhanced Snap has no telemetry; optional update checks and downloads connect to GitHub ([privacy policy](../PRIVACY.md)). SHA-256 verifies download integrity, not code-signing identity; the updater opens the normal installer only after user confirmation.

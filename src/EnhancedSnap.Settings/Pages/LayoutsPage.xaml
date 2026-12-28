@@ -43,21 +43,22 @@
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                 Style="{StaticResource CaptionTextBlockStyle}"
                 TextWrapping="Wrap" />
-            <toolkit:SettingsCard Description="{x:Bind S.SnapBar_StartSetDesc}" Header="{x:Bind S.SnapBar_StartSet}">
-                <toolkit:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE7C4;" /></toolkit:SettingsCard.HeaderIcon>
-                <ComboBox MinWidth="160" AutomationProperties.Name="{x:Bind S.SnapBar_StartSet}" SelectedIndex="{x:Bind Vm.SnapBarStartIndex, Mode=TwoWay}">
-                    <ComboBoxItem Content="{x:Bind S.SnapBar_Classic}" />
-                    <ComboBoxItem Content="{x:Bind S.SnapBar_Horizontal}" />
-                    <ComboBoxItem Content="{x:Bind S.SnapBar_Custom}" />
-                </ComboBox>
-            </toolkit:SettingsCard>
             <toolkit:SettingsCard x:Name="ClassicSetCard" Description="{x:Bind S.SnapBar_ClassicDesc}" Header="{x:Bind S.SnapBar_Classic}">
-                <StackPanel x:Name="ClassicPreviews" Orientation="Horizontal" Spacing="6" />
+                <StackPanel Orientation="Horizontal" Spacing="16">
+                    <StackPanel x:Name="ClassicPreviews" VerticalAlignment="Center" Orientation="Horizontal" Spacing="6" />
+                    <ToggleSwitch
+                        x:Name="ClassicToggle"
+                        AutomationProperties.Name="{x:Bind S.SnapBar_Classic}"
+                        IsOn="{x:Bind Vm.SnapBarShowClassic, Mode=TwoWay}"
+                        OffContent="{x:Bind S.Toggle_Off}"
+                        OnContent="{x:Bind S.Toggle_On}" />
+                </StackPanel>
             </toolkit:SettingsCard>
             <toolkit:SettingsCard x:Name="HorizontalSetCard" Description="{x:Bind S.SnapBar_HorizontalDesc}" Header="{x:Bind S.SnapBar_Horizontal}">
                 <StackPanel Orientation="Horizontal" Spacing="16">
                     <StackPanel x:Name="HorizontalPreviews" VerticalAlignment="Center" Orientation="Horizontal" Spacing="6" />
                     <ToggleSwitch
+                        x:Name="HorizontalToggle"
                         AutomationProperties.Name="{x:Bind S.SnapBar_Horizontal}"
                         IsOn="{x:Bind Vm.SnapBarShowHorizontal, Mode=TwoWay}"
                         OffContent="{x:Bind S.Toggle_Off}"
@@ -86,6 +87,12 @@
                 Style="{StaticResource CaptionTextBlockStyle}"
                 Text="{x:Bind S.SnapBar_CustomEmpty}"
                 TextWrapping="Wrap" />
+
+            <!-- Only meaningful when more than one group can be shown. -->
+            <toolkit:SettingsCard x:Name="PriorityCard" Visibility="Collapsed" Description="{x:Bind S.SnapBar_StartSetDesc}" Header="{x:Bind S.SnapBar_StartSet}">
+                <toolkit:SettingsCard.HeaderIcon><FontIcon Glyph="&#xE7C4;" /></toolkit:SettingsCard.HeaderIcon>
+                <ComboBox x:Name="PriorityCombo" MinWidth="160" AutomationProperties.Name="{x:Bind S.SnapBar_StartSet}" SelectionChanged="PriorityCombo_SelectionChanged" />
+            </toolkit:SettingsCard>
 
             <!-- Display zones: the zones of the display chosen here -->
             <Grid Margin="1,28,0,0" ColumnSpacing="12">

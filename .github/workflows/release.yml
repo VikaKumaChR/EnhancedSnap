@@ -143,7 +143,7 @@ jobs:
             $lines += "- **Check before you open:** ``Get-FileHash`` must match the SHA-256 shown next to each file under **Assets** and in ``SHA256SUMS.txt``. If it doesn't match, delete the file."
           }
           $lines += ''
-          $lines += 'Requires Windows 11 (build 22000 or later), x64.'
+          $lines += 'MSI and portable require Windows 10 1809 (build 17763) or later, x64. Store package requires Windows 11.'
           $lines += ''
           if ($signed) {
             $lines += "[Code signing policy]($policy): Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org)."

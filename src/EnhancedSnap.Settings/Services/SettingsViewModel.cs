@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using EnhancedSnap.Core.Layouts;
 using EnhancedSnap.Core.Localization;
 using EnhancedSnap.Core.Platform;
 using EnhancedSnap.Core.Settings;
@@ -36,6 +37,13 @@ public sealed partial class SettingsViewModel : INotifyPropertyChanged
 
     public AppSettings Current => _settings;
 
+    public int UpdateModeIndex
+    {
+        get => (int)_settings.Updates;
+        set => Set((int)_settings.Updates, value < 0 ? (int)_settings.Updates : Math.Clamp(value, 0, 2),
+            v => _settings.Updates = (UpdateMode)v);
+    }
+
     public bool Enabled { get => _settings.Enabled; set => Set(_settings.Enabled, value, v => _settings.Enabled = v); }
 
     public int ActivationIndex
@@ -70,13 +78,35 @@ public sealed partial class SettingsViewModel : INotifyPropertyChanged
     public int SnapBarStartIndex
     {
         get => (int)_settings.SnapBarLayouts.StartSet;
-        set => Set((int)_settings.SnapBarLayouts.StartSet, value, v => _settings.SnapBarLayouts.StartSet = (SnapBarSet)Math.Clamp(v, 0, 2));
+        set
+        {
+            // Reject a stale selection or an unavailable group.
+            if (!SnapBarCatalog.AvailableSets(_settings).Contains((SnapBarSet)value))
+            {
+                return;
+            }
+            Set((int)_settings.SnapBarLayouts.StartSet, value, v => _settings.SnapBarLayouts.StartSet = (SnapBarSet)v);
+        }
+    }
+
+    public bool SnapBarShowClassic
+    {
+        get => _settings.SnapBarLayouts.ShowClassic;
+        set => Set(_settings.SnapBarLayouts.ShowClassic, value, v =>
+        {
+            _settings.SnapBarLayouts.ShowClassic = v;
+            _settings.Normalize();
+        });
     }
 
     public bool SnapBarShowHorizontal
     {
         get => _settings.SnapBarLayouts.ShowHorizontal;
-        set => Set(_settings.SnapBarLayouts.ShowHorizontal, value, v => _settings.SnapBarLayouts.ShowHorizontal = v);
+        set => Set(_settings.SnapBarLayouts.ShowHorizontal, value, v =>
+        {
+            _settings.SnapBarLayouts.ShowHorizontal = v;
+            _settings.Normalize();
+        }, also: nameof(SnapBarShowClassic));
     }
 
     public bool SnapAssist { get => _settings.SnapAssist; set => Set(_settings.SnapAssist, value, v => _settings.SnapAssist = v); }

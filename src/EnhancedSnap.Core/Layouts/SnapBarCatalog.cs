@@ -64,27 +64,64 @@ public static class SnapBarCatalog
             .Take(SnapBarSettings.MaxCustomLayouts)];
 
     /// <summary>
-    /// The sets the pop down offers, in tab order: the classic set always, the horizontal set unless it is turned off,
-    /// the custom set once it has a layout.
+    /// The enabled groups, in tab order: default and horizontal when enabled, custom when it has a layout.
+    /// Fall back to default only if all groups are unavailable, so the user never opens an empty menu.
     /// </summary>
     public static List<SnapBarGroup> Groups(AppSettings settings, int workWidth, int workHeight, double scale, LayoutDefinition? monitorLayout = null)
     {
-        var groups = new List<SnapBarGroup> { new(SnapBarSet.Classic, Classic(workWidth, workHeight, scale, monitorLayout)) };
+        return [.. AvailableSets(settings).Select(set => new SnapBarGroup(set, set switch
+        {
+            SnapBarSet.Classic => Classic(workWidth, workHeight, scale, monitorLayout),
+            SnapBarSet.Horizontal => Horizontal,
+            _ => Custom(settings),
+        }))];
+    }
+
+    /// <summary>Only groups actually available for both layout menus, in the same order.</summary>
+    public static IReadOnlyList<SnapBarSet> AvailableSets(AppSettings settings)
+    {
+        var groups = new List<SnapBarSet>();
+        if (settings.SnapBarLayouts.ShowClassic)
+        {
+            groups.Add(SnapBarSet.Classic);
+        }
         if (settings.SnapBarLayouts.ShowHorizontal)
         {
-            groups.Add(new SnapBarGroup(SnapBarSet.Horizontal, Horizontal));
+            groups.Add(SnapBarSet.Horizontal);
         }
-
-        var custom = Custom(settings);
-        if (custom.Count > 0)
+        if (Custom(settings).Count > 0)
         {
-            groups.Add(new SnapBarGroup(SnapBarSet.Custom, custom));
+            groups.Add(SnapBarSet.Custom);
         }
-
+        if (groups.Count == 0)
+        {
+            groups.Add(SnapBarSet.Classic);
+        }
         return groups;
     }
 
-    /// <summary>The tab to open: the wanted set when it is offered, else the classic set (the first).</summary>
+    /// <summary>
+    /// Drag-to-top shows one gallery, with the preferred set first and every other enabled layout afterwards.
+    /// Deduplicate by ID so a built-in added to the custom list only appears once. The maximize/Win + Z flyout
+    /// still uses Groups directly and keeps its tabs. The single group also disables wheel-based tab switching.
+    /// </summary>
+    public static IReadOnlyList<SnapBarGroup> ForDragBar(IReadOnlyList<SnapBarGroup> groups, int preferred)
+    {
+        if (groups.Count == 0)
+        {
+            return groups;
+        }
+
+        preferred = Math.Clamp(preferred, 0, groups.Count - 1);
+        var first = groups[preferred];
+        var layouts = first.Layouts
+            .Concat(groups.Where((_, i) => i != preferred).SelectMany(static g => g.Layouts))
+            .DistinctBy(static l => l.Id, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        return [new SnapBarGroup(first.Set, layouts)];
+    }
+
+    /// <summary>The tab to open: the wanted group when offered, otherwise the first available group.</summary>
     public static int IndexOf(IReadOnlyList<SnapBarGroup> groups, SnapBarSet wanted)
     {
         for (int i = 0; i < groups.Count; i++)

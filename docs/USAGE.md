@@ -13,7 +13,7 @@ browser, say. Enhanced Snap keeps the way Windows does it and adds rounded corne
 | [**GitHub Releases**](https://github.com/VikaKumaChR/EnhancedSnap/releases/latest) | `EnhancedSnap-<version>-x64.msi` | Per-user install (no admin prompt) into `%LOCALAPPDATA%\Programs\Enhanced Snap`, Start menu shortcut, launches at sign-in, clean uninstall from *Settings → Apps*. Replaces any earlier preview build. |
 | | `EnhancedSnap-<version>-x64-portable.zip` | Unzip anywhere and run `EnhancedSnap.exe`. Enable *Launch at sign-in* in Settings if you want it. |
 
-Requirements: **Windows 11** (build 22000 or later), x64. Nothing else — the .NET code is compiled to native
+Requirements: **Windows 10 1809** (build 17763) or later, x64, including Windows 11 (Store edition still requires Windows 11). Windows 10 uses system title bars and solid surfaces. Nothing else — the .NET code is compiled to native
 code and the Windows App SDK is bundled.
 
 > The GitHub downloads are not code-signed yet. Microsoft Edge may say the file *isn't commonly downloaded*, Chrome may
@@ -24,19 +24,21 @@ code and the Windows App SDK is bundled.
 > [Store version](https://apps.microsoft.com/detail/9p14s84633ll) is signed by Microsoft, and Windows doesn't warn about
 > it. See also [code signing](CODE_SIGNING.md).
 
+## Update the app
+
+In Settings, check for updates from GitHub Releases. Manual-only is the default; you may enable automatic checks and notifications, or automatic checks and downloads. For MSI installations, the downloaded package is checked against the published SHA-256 and re-checked before opening the Windows Installer with your confirmation. An elevated engine only checks and notifies. An explicit Download and install action in an elevated Settings process uses an administrator-only cache, rather than a user-writable MSI. Portable users can open the release and download a fresh ZIP; the Store edition updates through Microsoft Store. The packages are unsigned; the app does not bypass Windows security prompts or perform unattended installation.
+
 ## The basics
 
 **Snap windows side by side.** Drag a window towards the top of the screen: the snap bar peeks out at the top, and
 slides all the way down when the pointer reaches the top centre. Drop the window on a layout in it. Snap Assist then shows your
 other open windows: click one for each space left.
 
-**Pick your own layouts for the snap layout menu.** The snap bar and the flyout on the maximize button (and
-<kbd>Win</kbd> + <kbd>Z</kbd>) offer the same sets of layouts, named below them: **Default** (what Windows offers for
-the display; a display whose zones use another layout gets that one first),
-**Top and bottom** (top and bottom splits) and **Custom**, your own set of up to 12. Rest the pointer on a set's name
-to switch (in the flyout you can click it; while you drag, the mouse wheel switches too). The set you pick opens first
-in both next time. Set up your own in *Settings → Layouts → Snap layout menu*: add built-in or custom layouts,
-reorder them, or make a new one there.
+**Pick your own layouts for the snap layout menu.** The top snap bar shows all enabled layouts together, without
+category tabs. The maximize-button and <kbd>Win</kbd> + <kbd>Z</kbd> flyout still has **Default**, **Top and bottom**
+and **Custom** tabs. The preferred set appears first in the top gallery; duplicate layouts appear only once.
+In the flyout, rest the pointer on a set name or click it to switch. Set up your own in *Settings → Layouts →
+Snap layout menu*: turn off Default and Top and bottom to show only your chosen custom group, add built-in or custom layouts, reorder them, or create a new one. The priority selector appears only when more than one group is available. If it is the only available group, the last enabled built-in group cannot be turned off; deleting the last custom layout with both built-in groups off restores Default in the settings.
 
 **Resize them together.** Point at the gap between two windows until a bar appears and the pointer turns into a
 resize arrow, then drag. Every window along that gap resizes with it. At the top or bottom of the screen you can grab
@@ -54,7 +56,7 @@ app's taskbar button and in <kbd>Alt</kbd> + <kbd>Tab</kbd>; pick it to bring al
 | Shortcut | Action |
 | --- | --- |
 | Drag to a side / corner / top | Half / quarter / rounded fill; near the top the snap bar peeks, the top centre opens it |
-| In the snap bar or the flyout: rest on a set's name (in the flyout, or click it; while dragging, or turn the mouse wheel) | Switch between Default, Top and bottom and your Custom set |
+| In the flyout, rest on or click a set's name | Switch between Default, Top and bottom and your Custom set; the top bar shows all enabled layouts directly |
 | Hover the maximize button, <kbd>Win</kbd> + <kbd>Z</kbd> | Snap layouts flyout, with the snap bar's sets |
 | Hover a gap inside a group, then drag when the resize arrow shows | Resize all adjoining windows together (each stops at its app's minimum size and at a quarter of the display's shorter side) |
 | Drag a window over a group's empty space | Join the group in that space |
@@ -77,4 +79,4 @@ Running `EnhancedSnap.exe` again also opens Settings.
   `%LOCALAPPDATA%\Packages\<package>\LocalCache\Local\EnhancedSnap`, and removes them with the app.
   *Settings → About → Open settings folder* opens the right one either way.
 
-Nothing leaves your PC: Enhanced Snap has no telemetry and makes no network connections ([privacy](../PRIVACY.md)).
+Your window data, settings and logs stay on your PC. Enhanced Snap has no telemetry; optional updates connect to GitHub ([privacy](../PRIVACY.md)).

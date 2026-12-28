@@ -295,6 +295,26 @@ public sealed partial class Strings
 
     // ---- About
     public string About_Version => Get();
+    public string Update_Section => Get();
+    public string Update_Automatic => Get();
+    public string Update_AutomaticDesc => Get();
+    public string Update_Manual => Get();
+    public string Update_Notify => Get();
+    public string Update_Download => Get();
+    public string Update_Check => Get();
+    public string Update_Checking => Get();
+    public string Update_Current => Get();
+    public string Update_Available => Get();
+    public string Update_UseRelease => Get();
+    public string Update_Install => Get();
+    public string Update_OpenRelease => Get();
+    public string Update_Verifying => Get();
+    public string Update_OpenedInstaller => Get();
+    public string Update_CheckFailed => Get();
+    public string Update_InstallFailed => Get();
+    public string Update_Store => Get();
+    public string Update_Ready => Get();
+    public string Update_Reminder => Get();
     public string About_Desc => Get();
     public string About_OpenData => Get();
     public string About_OpenLogs => Get();

@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using EnhancedSnap.Core.Displays;
 using EnhancedSnap.Core.Layouts;
 using EnhancedSnap.Core.Localization;
@@ -36,16 +37,90 @@ public sealed partial class LayoutsPage : Page
     private List<DisplayInfo> _displays = [];
     private DisplayInfo? _display;
     private bool _updating;
+    private bool _refreshingPriority;
 
     public LayoutsPage()
     {
         InitializeComponent();
-        Loaded += (_, _) => LoadDisplays();
+        Loaded += OnLoaded;
+        Unloaded += OnUnloaded;
     }
 
     public Strings S { get; } = Strings.Current;
 
     private SettingsViewModel Vm => App.ViewModel;
+
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        Vm.PropertyChanged -= OnSettingsChanged;
+        Vm.PropertyChanged += OnSettingsChanged;
+        LoadDisplays();
+        RefreshPriority();
+    }
+
+    private void OnUnloaded(object sender, RoutedEventArgs e) => Vm.PropertyChanged -= OnSettingsChanged;
+
+    private void OnSettingsChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (string.IsNullOrEmpty(e.PropertyName) || e.PropertyName is
+            nameof(SettingsViewModel.SnapBarShowClassic) or nameof(SettingsViewModel.SnapBarShowHorizontal) or nameof(SettingsViewModel.SnapBarStartIndex))
+        {
+            RefreshPriority();
+        }
+    }
+
+    private void RefreshPriority()
+    {
+        if (_refreshingPriority)
+        {
+            return;
+        }
+
+        var settings = Vm.Current;
+        var groups = SnapBarCatalog.AvailableSets(settings);
+        _refreshingPriority = true;
+        try
+        {
+            // A sole enabled group cannot be turned off. Deleting the last custom layout restores Default.
+            ClassicToggle.IsEnabled = !settings.SnapBarLayouts.ShowClassic || groups.Count > 1;
+            HorizontalToggle.IsEnabled = !settings.SnapBarLayouts.ShowHorizontal || groups.Count > 1;
+
+            PriorityCard.Visibility = groups.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+            var selected = settings.SnapBarLayouts.StartSet;
+            PriorityCombo.Items.Clear();
+            foreach (var group in groups)
+            {
+                string name = group switch
+                {
+                    SnapBarSet.Classic => S.SnapBar_Classic,
+                    SnapBarSet.Horizontal => S.SnapBar_Horizontal,
+                    _ => S.SnapBar_Custom,
+                };
+                var item = new ComboBoxItem { Content = name, Tag = (int)group };
+                PriorityCombo.Items.Add(item);
+                if (group == selected)
+                {
+                    PriorityCombo.SelectedItem = item;
+                }
+            }
+            if (PriorityCombo.SelectedIndex < 0 && PriorityCombo.Items.Count > 0)
+            {
+                PriorityCombo.SelectedIndex = 0;
+            }
+        }
+        finally
+        {
+            _refreshingPriority = false;
+        }
+    }
+
+    private void PriorityCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_refreshingPriority && PriorityCombo.SelectedItem is ComboBoxItem { Tag: int group })
+        {
+            Vm.SnapBarStartIndex = group;
+        }
+    }
 
     private void LoadDisplays()
     {

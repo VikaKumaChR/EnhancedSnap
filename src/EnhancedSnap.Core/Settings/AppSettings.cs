@@ -97,6 +97,14 @@ public enum LayoutOrientation
     Rows,
 }
 
+/// <summary>Opt-in updater behavior for unpackaged editions.</summary>
+public enum UpdateMode
+{
+    Manual,
+    Notify,
+    Download,
+}
+
 /// <summary>Persisted user settings (%LOCALAPPDATA%\EnhancedSnap\settings.json).</summary>
 public sealed class AppSettings
 {
@@ -198,6 +206,9 @@ public sealed class AppSettings
     /// <summary>Set by the settings app once the welcome tip has been dismissed.</summary>
     public bool WelcomeDismissed { get; set; }
 
+    /// <summary>Opt-in GitHub release checks. Download mode stages an MSI but never starts it automatically.</summary>
+    public UpdateMode Updates { get; set; }
+
     /// <summary>Clamp values coming from disk so a hand-edited file can never break the engine.</summary>
     public void Normalize()
     {
@@ -221,6 +232,7 @@ public sealed class AppSettings
         SnapBarLayouts.Normalize(id => customIds.Contains(id)
             || (LayoutCatalog.FindBuiltIn(id) is { } builtIn && builtIn.Id != LayoutCatalog.Full));
         Language ??= "";
+        if (!Enum.IsDefined(Updates)) Updates = UpdateMode.Manual;
         SchemaVersion = CurrentSchemaVersion;
     }
 
@@ -233,7 +245,7 @@ public sealed class AppSettings
 
 /// <summary>
 /// The snap bar's pop down (drag a window to the top of the screen, suggestion00): it offers the classic set (default
-/// snap), the horizontal set and the user's custom set as tabs. Stored as layout ids; every layout is fractions of
+/// snap), the horizontal set and the user's custom set together, with tabs in the maximize flyout. Stored as layout ids; every layout is fractions of
 /// the work area (custom ones as relative track weights), never pixels, so a set fits any display, DPI or
 /// orientation.
 /// </summary>
@@ -242,13 +254,16 @@ public sealed class SnapBarSettings
     /// <summary>Most layouts in the custom set: two rows of six.</summary>
     public const int MaxCustomLayouts = 12;
 
-    /// <summary>The set the pop down opens with. One picked during a drag is kept until the engine restarts.</summary>
+    /// <summary>The group shown first in the top gallery and selected by default in the flyout.</summary>
     public SnapBarSet StartSet { get; set; } = SnapBarSet.Classic;
+
+    /// <summary>Offer the default set; older configurations retain it unless explicitly disabled.</summary>
+    public bool ShowClassic { get; set; } = true;
 
     /// <summary>Offer the horizontal set.</summary>
     public bool ShowHorizontal { get; set; } = true;
 
-    /// <summary>The custom set: built-in or custom layout ids, in order. Empty: the pop down has no custom tab.</summary>
+    /// <summary>The custom set: built-in or custom layout ids, in order. Empty: no custom group is included.</summary>
     public List<string> CustomLayoutIds { get; set; } = [];
 
     /// <summary>Drops ids of layouts that don't exist (any more), duplicates and anything past the limit.</summary>
@@ -266,6 +281,25 @@ public sealed class SnapBarSettings
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .Take(MaxCustomLayouts)
             .ToList();
+
+        // Keep the saved state and the visible menu consistent. If deleting the final custom layout
+        // leaves no enabled group, restore Default rather than secretly showing a disabled group.
+        if (!ShowClassic && !ShowHorizontal && CustomLayoutIds.Count == 0)
+        {
+            ShowClassic = true;
+        }
+
+        bool preferredAvailable = StartSet switch
+        {
+            SnapBarSet.Classic => ShowClassic,
+            SnapBarSet.Horizontal => ShowHorizontal,
+            SnapBarSet.Custom => CustomLayoutIds.Count > 0,
+            _ => false,
+        };
+        if (!preferredAvailable)
+        {
+            StartSet = ShowClassic ? SnapBarSet.Classic : ShowHorizontal ? SnapBarSet.Horizontal : SnapBarSet.Custom;
+        }
     }
 }
 

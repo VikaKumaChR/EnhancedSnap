@@ -7,7 +7,7 @@ draw with the same compositor and materials as Windows 11.
 
 ## Energy
 
-- **Idle = asleep.** The engine waits in `GetMessage` with no timers or polling. Window drags are observed with an
+- **Idle = asleep.** The engine waits in `GetMessage` with no snapping timers or polling. Optional non-Store update checks run about once daily. Window drags are observed with an
   out-of-context WinEvent hook (no DLL injection); per-drag hooks and a 33 ms modifier check exist only while a
   window is actually being dragged. For maximize-button hover, mouse moves only reset a timer; the button is
   checked once, after the pointer has rested for 300 ms.
