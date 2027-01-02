@@ -4,7 +4,7 @@
 
 <p align="center">適用於 Windows 10 和 11 的自訂貼齊版面配置，提供均勻間距及 Windows 11 圓角效果。</p>
 
-<p align="center"><a href="https://apps.microsoft.com/detail/9p14s84633ll?mode=direct"><img src="https://get.microsoft.com/images/zh-tw%20dark.svg" width="200" alt="從商店下載 Microsoft Store"></a></p>
+<p align="center"><a href="https://apps.microsoft.com/detail/9p14s84633ll?mode=direct"><img src="https://get.microsoft.com/images/zh-tw%20dark.svg" width="200" alt="從 Microsoft Store 下載 Enhanced Snap"></a></p>
 
 <p align="center"><a href="#安裝">安裝</a> · <a href="#文件">文件</a> · <a href="CHANGELOG.md">更新記錄</a> · <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a></p>
 

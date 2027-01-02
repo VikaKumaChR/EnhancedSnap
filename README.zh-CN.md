@@ -4,7 +4,7 @@
 
 <p align="center">适用于 Windows 10 和 11 的自定义贴靠布局，提供均匀间距及 Windows 11 圆角效果。</p>
 
-<p align="center"><a href="https://apps.microsoft.com/detail/9p14s84633ll?mode=direct"><img src="https://get.microsoft.com/images/zh-cn%20dark.svg" width="200" alt="从商店下载 Microsoft Store"></a></p>
+<p align="center"><a href="https://apps.microsoft.com/detail/9p14s84633ll?mode=direct"><img src="https://get.microsoft.com/images/zh-cn%20dark.svg" width="200" alt="从 Microsoft Store 下载 Enhanced Snap"></a></p>
 
 <p align="center"><a href="#安装">安装</a> · <a href="#文档">文档</a> · <a href="CHANGELOG.md">更新日志</a> · <a href="README.md">English</a> · <a href="README.zh-TW.md">正體中文</a></p>
 
